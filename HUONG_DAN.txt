@@ -1,0 +1,13 @@
+BỘ GIAO DIỆN QUẢN LÝ THĂM THÂN - TRUNG ĐOÀN 568
+
+CÁCH DÙNG
+1. Giải nén toàn bộ thư mục.
+2. Giữ index.html và tất cả ảnh .webp trong cùng một thư mục.
+3. Mở index.html bằng trình duyệt để xem giao diện.
+4. Để đồng bộ dữ liệu, giữ nguyên kết nối Google Apps Script có sẵn trong mã nguồn.
+
+GHI CHÚ
+- Đã giữ nguyên cấu trúc HTML, JavaScript, API_URL và các chức năng hiện có.
+- Đã thêm lớp CSS cuối để thay ảnh banner/nền, không thay đổi logic dữ liệu.
+- Các ảnh banner là ảnh minh họa được tạo riêng cho giao diện; không có chữ/logo đơn vị được dựng sẵn trong ảnh.
+- Nếu triển khai PWA trên máy chủ, đặt manifest.json và sw.js hiện có cạnh index.html như trước.
