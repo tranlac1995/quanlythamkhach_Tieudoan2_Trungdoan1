@@ -1688,7 +1688,30 @@ p {
         1px 1px 2px #000000,
         0 0 5px #000000,
         0 0 8px rgba(0, 0, 0, 0.9) !important;
-}</style>
+}
+/* BA Ô THỐNG KÊ BỔ SUNG */
+.visit-overview{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:12px}
+.visit-overview .stat{min-height:120px;padding:16px;gap:14px}
+.visit-overview .stat strong{font-size:36px!important;color:#ffe04b!important}
+.visit-overview .stat small{font-size:14px!important;text-transform:uppercase}
+.visit-total{background-color:#0753a0!important;background-image:linear-gradient(90deg,#073b80b0,#0753a020),url('./tong-quan-so.webp')!important;--banner-color-1:#0753a080;--banner-color-2:#0753a020}
+.visit-done{background-color:#087b48!important;background-image:linear-gradient(90deg,#045a36b0,#087b4820),url('./da-duoc-tham.webp')!important;--banner-color-1:#087b4880;--banner-color-2:#087b4820}
+.visit-pending{background-color:#b85b10!important;background-image:linear-gradient(90deg,#8c3808b0,#b85b1020),url('./chua-duoc-tham.webp')!important;--banner-color-1:#b85b1080;--banner-color-2:#b85b1020}
+@media(max-width:650px){.visit-overview{gap:6px}.visit-overview .stat{min-height:100px;padding:8px;gap:5px;flex-direction:column;align-items:flex-start}.visit-overview .stat-icon{width:28px!important;height:28px!important;min-width:28px!important;font-size:16px!important}.visit-overview .stat strong{font-size:25px!important}.visit-overview .stat small{font-size:10px!important}}
+
+/* Ô nhập tổng quân số - bổ sung, giữ nguyên giao diện các ô thống kê */
+.roster-editor{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 12px;padding:12px 14px;background:rgba(255,255,255,.94);border:1px solid #dce8df;border-radius:11px;box-shadow:0 4px 13px rgba(16,55,37,.08)}
+.roster-editor label{font-size:12px;font-weight:800;color:#07583b}
+.roster-editor input{width:180px;height:36px;padding:0 10px;border:1px solid #cbded1;border-radius:7px;outline:none;font-size:13px}
+.roster-editor input:focus{border-color:#15945c;box-shadow:0 0 0 3px #15945c20}
+.roster-editor small{font-size:10px;color:#718078;flex-basis:100%;margin-left:1px}
+#rosterManagerPanel .filter-grid{margin-top:8px}
+#rosterManagerPanel .field input{width:100%;min-height:38px;padding:8px 10px;border:1px solid #d5e0d8;border-radius:7px;font:inherit}
+#rosterManagerPanel .field input:focus{outline:none;border-color:#15945c;box-shadow:0 0 0 3px #15945c20}
+#rosterManagerPanel .action-group{display:flex;gap:6px;flex-wrap:wrap}
+@media(max-width:650px){.roster-editor{gap:8px;padding:10px}.roster-editor label{flex-basis:100%}.roster-editor .btn{white-space:nowrap}.roster-editor small{line-height:1.5}}
+
+</style>
 </head>
 <body>
 <div class="app">
@@ -1719,6 +1742,43 @@ p {
 <section class="page active" id="page-home">
  <div class="unit-banner"></div> 
   <div class="page-heading"><div><h2>Tổng quan hoạt động thăm thân</h2><p>Dữ liệu cập nhật trực tiếp từ hệ thống đăng ký</p></div><button class="btn btn-green" onclick="loadData()">⟳ Làm mới dữ liệu</button></div>
+  <!-- QUẢN LÝ DANH SÁCH QUÂN NHÂN: bổ sung trên giao diện gốc -->
+  <div class="roster-editor" id="rosterEditor" style="display:none">
+    <label>Danh sách quân nhân của đơn vị</label>
+    <button class="btn btn-green" id="openRosterManagerBtn" type="button" onclick="toggleRosterManager()">＋ Quản lý danh sách quân nhân</button>
+    <small id="rosterSaveMessage">Nhập họ tên, đơn vị, cấp bậc và chức vụ. Tổng quân số tự động tính theo danh sách đã lưu.</small>
+  </div>
+  <div class="panel" id="rosterManagerPanel" style="display:none">
+    <div class="panel-head">
+      <h3 id="rosterFormTitle">THÊM QUÂN NHÂN</h3>
+      <button class="btn btn-light" type="button" onclick="toggleRosterManager(false)">Đóng</button>
+    </div>
+    <input type="hidden" id="rosterPersonId">
+    <div class="filter-grid">
+      <div class="field"><label>Họ và tên quân nhân</label><input id="rosterPersonName" type="text" placeholder="Nhập họ và tên"></div>
+      <div class="field"><label>Đơn vị</label><input id="rosterPersonUnit" type="text" placeholder="Ví dụ: Đại đội 1, Tiểu đoàn 2"></div>
+      <div class="field"><label>Cấp bậc</label><input id="rosterPersonRank" type="text" placeholder="Ví dụ: Binh nhất, Trung sĩ, Đại úy"></div>
+      <div class="field"><label>Chức vụ</label><input id="rosterPersonPosition" type="text" placeholder="Ví dụ: Tiểu đội trưởng, Trung đội trưởng"></div>
+    </div>
+    <div class="filter-actions" style="margin-top:12px">
+      <button class="btn btn-green" id="saveRosterPersonBtn" type="button" onclick="saveRosterPerson()">Lưu quân nhân</button>
+      <button class="btn btn-light" type="button" onclick="resetRosterPersonForm()">Nhập mới</button>
+    </div>
+    <div class="panel-head" style="margin-top:18px"><h3>DANH SÁCH ĐÃ NHẬP</h3><small id="rosterPeopleCount">0 quân nhân</small></div>
+    <div class="table-wrap">
+      <table><thead><tr><th>STT</th><th>HỌ VÀ TÊN</th><th>ĐƠN VỊ</th><th>CẤP BẬC</th><th>CHỨC VỤ</th><th>THAO TÁC</th></tr></thead><tbody id="rosterPeopleRows"><tr><td colspan="6" class="empty">Đang tải danh sách...</td></tr></tbody></table>
+    </div>
+  </div>
+  <!-- BA Ô THỐNG KÊ BỔ SUNG -->
+  <div class="visit-overview" aria-label="Thống kê thăm thân">
+    <div class="stat visit-total"><div class="stat-icon" aria-hidden="true">♟</div><div><strong id="visitRosterTotal">—</strong><small>Tổng quân số</small></div></div>
+    <div class="stat visit-done"><div class="stat-icon" aria-hidden="true">✓</div><div><strong id="visitRosterDone">—</strong><small>Đã được thăm</small></div></div>
+    <div class="stat visit-pending"><div class="stat-icon" aria-hidden="true">◷</div><div><strong id="visitRosterPending">—</strong><small>Chưa được thăm</small></div></div>
+  </div>
+  <div id="battalionSummaryPanel" class="panel" style="display:none">
+    <div class="panel-head"><h3>THỐNG KÊ TỔNG HỢP 03 ĐẠI ĐỘI</h3><small>Chỉ xem số liệu, không hiển thị hồ sơ đăng ký</small></div>
+    <div class="table-wrap"><table><thead><tr><th>ĐƠN VỊ</th><th>TỔNG ĐƠN</th><th>CHỜ DUYỆT</th><th>ĐÃ DUYỆT</th><th>TỪ CHỐI</th><th>ĐÃ VÀO</th><th>ĐÃ RA</th><th>TỔNG KHÁCH</th></tr></thead><tbody id="battalionSummaryRows"></tbody></table></div>
+  </div>
   <div class="stats">
     <div class="stat s-blue"><div class="stat-icon">♙</div><div><strong id="statToday">0</strong><small>Tổng người nhà đến thăm hôm nay</small></div></div>
     <div class="stat s-green"><div class="stat-icon">★</div><div><strong id="statSoldiers">0</strong><small>Quân nhân được thăm</small></div></div>
@@ -1748,14 +1808,15 @@ p {
       <div class="filter-actions"><button class="btn btn-green" onclick="applyFilters()">⌕ Tìm kiếm</button><button class="btn btn-light" onclick="resetFilters()">↻ Đặt lại</button><button class="btn btn-gold" onclick="exportCSV()">↓ Xuất Excel</button></div>
     </div>
   </div>
-  <div class="panel"><div class="panel-head"><h3>▤ DANH SÁCH NGƯỜI NHÀ ĐẾN THĂM</h3><small id="tableCount">0 bản ghi</small></div><div class="table-wrap"><table><thead><tr><th>STT</th><th>HỌ TÊN THÂN NHÂN</th><th>CCCD</th><th>QUAN HỆ</th><th>SỐ LƯỢNG</th><th>QUÂN NHÂN ĐƯỢC THĂM</th><th>ĐƠN VỊ</th><th>ĐỊA PHƯƠNG</th><th>PHƯƠNG TIỆN</th><th>THỜI GIAN DỰ KIẾN</th><th>TRẠNG THÁI</th><th>THAO TÁC</th></tr></thead><tbody id="homeRows"><tr><td colspan="12" class="empty">Đang tải dữ liệu...</td></tr></tbody></table></div></div>
+  <div class="panel"><div class="panel-head"><h3>▤ DANH SÁCH NGƯỜI NHÀ ĐẾN THĂM</h3><small id="tableCount">0 bản ghi</small></div><div class="table-wrap"><table><thead><tr><th>STT</th><th>HỌ TÊN THÂN NHÂN</th><th>CCCD</th><th>SĐT</th><th>QUAN HỆ</th><th>SỐ LƯỢNG</th><th>QUÂN NHÂN ĐƯỢC THĂM</th><th>ĐƠN VỊ</th><th>ĐỊA PHƯƠNG</th><th>PHƯƠNG TIỆN</th><th>THỜI GIAN DỰ KIẾN</th><th>TRẠNG THÁI</th><th>THAO TÁC</th></tr></thead><tbody id="homeRows"><tr><td colspan="13" class="empty">Đang tải dữ liệu...</td></tr></tbody></table></div></div>
   <div class="two-col"><div class="panel"><div class="panel-head"><h3>Thống kê trạng thái đăng ký</h3></div><div class="chart-box"><canvas id="statusChart"></canvas></div></div><div class="panel"><div class="panel-head"><h3>Thống kê theo phương tiện</h3></div><div class="chart-box"><canvas id="vehicleChart"></canvas></div></div></div>
 </section>
-<section class="page" id="page-list"><div class="page-heading"><div><h2>Danh sách đăng ký thăm thân</h2><p>Kiểm tra, phê duyệt và quản lý các đơn đăng ký</p></div><button class="btn btn-green" onclick="loadData()">⟳ Làm mới</button></div><div class="panel"><div class="panel-head"><h3>TOÀN BỘ ĐƠN ĐĂNG KÝ</h3><small id="listCount">0 bản ghi</small></div><div class="table-wrap"><table><thead><tr><th>STT</th><th>HỌ TÊN</th><th>CCCD</th><th>QUAN HỆ</th><th>SỐ LƯỢNG</th><th>PHƯƠNG TIỆN</th><th>QUÂN NHÂN</th><th>SĐT</th><th>ĐỊA PHƯƠNG</th><th>ĐƠN VỊ</th><th>MÃ QR</th><th>TRẠNG THÁI</th><th>THỜI GIAN VÀO</th><th>THỜI GIAN RA</th><th>THAO TÁC</th></tr></thead><tbody id="listRows"><tr><td colspan="15" class="empty">Đang tải...</td></tr></tbody></table></div></div></section>
-<section class="page" id="page-qr"><div class="page-heading"><div><h2>Quét mã QR thăm thân</h2><p>Quét mã để xác nhận thân nhân vào cổng hoặc ghi nhận ra cổng</p></div></div><div class="scanner-layout"><div class="panel"><div class="panel-head"><h3>▦ QUÉT MÃ BẰNG CAMERA</h3><small>QR SCANNER</small></div><div class="scanner"><b>Đưa mã QR vào giữa khung hình</b><div class="scan-placeholder" id="scanPlaceholder"><div><span>▦</span>Camera chưa được khởi động<br>Nhấn “Bật camera” để bắt đầu</div></div><video id="video" autoplay playsinline style="display:none"></video><div class="scan-controls"><button class="btn btn-gold" onclick="startScan()">▣ Bật camera</button><button class="btn btn-light" onclick="stopScan()">Dừng quét</button></div><div class="scan-result" id="scanResult">Chưa có mã QR được quét.</div></div><div class="notice">Camera cần được cấp quyền truy cập và trang web phải chạy bằng HTTPS. Nếu thiết bị không hỗ trợ quét QR trực tiếp, có thể nhập mã lượt thăm ở ô bên cạnh.</div></div><div class="panel"><div class="panel-head"><h3>GHI NHẬN VÀO / RA</h3></div><div class="field"><label>Mã QR / Mã lượt thăm</label><div class="manual-code"><input id="manualQR" placeholder="Ví dụ: THAM-..."><button class="btn btn-blue" onclick="lookupQR()">Tra cứu</button></div></div><div id="qrPerson" class="notice" style="display:none"></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px"><button class="btn btn-green" style="padding:14px" onclick="submitQRAction('checkin')">✓ XÁC NHẬN VÀO</button><button class="btn btn-red" style="padding:14px" onclick="submitQRAction('checkout')">↗ XÁC NHẬN RA</button></div><div class="notice">Đơn đăng ký phải được duyệt trước khi xác nhận vào. Khi thân nhân rời đơn vị, quét lại mã và chọn “Xác nhận ra”.</div></div></div><div class="panel"><div class="panel-head"><h3>LƯỢT THĂM ĐANG Ở TRONG ĐƠN VỊ</h3><small id="insideCount">0 lượt</small></div><div class="table-wrap"><table><thead><tr><th>THÂN NHÂN</th><th>QUÂN NHÂN</th><th>ĐƠN VỊ</th><th>MÃ QR</th><th>THỜI GIAN VÀO</th><th>TRẠNG THÁI</th></tr></thead><tbody id="insideRows"></tbody></table></div></div></section>
+<section class="page" id="page-list"><div class="page-heading"><div><h2>Danh sách đăng ký thăm thân</h2><p>Kiểm tra, phê duyệt và quản lý các đơn đăng ký</p></div><button class="btn btn-green" onclick="loadData()">⟳ Làm mới</button></div><div class="panel"><div class="panel-head"><h3>DANH SÁCH ĐĂNG KÝ TOÀN TIỂU ĐOÀN / ĐẠI ĐỘI</h3><small id="listCount">0 bản ghi</small></div><div class="table-wrap"><table><thead><tr><th>STT</th><th>HỌ TÊN</th><th>CCCD</th><th>QUAN HỆ</th><th>SỐ LƯỢNG</th><th>PHƯƠNG TIỆN</th><th>QUÂN NHÂN</th><th>SĐT</th><th>ĐỊA PHƯƠNG</th><th>ĐƠN VỊ</th><th>MÃ QR</th><th>TRẠNG THÁI</th><th>THỜI GIAN VÀO</th><th>THỜI GIAN RA</th><th>THAO TÁC</th></tr></thead><tbody id="listRows"><tr><td colspan="15" class="empty">Đang tải...</td></tr></tbody></table></div></div></section>
+<section class="page" id="page-qr"><div class="page-heading"><div><h2>Quét mã QR thăm thân</h2><p>Quét mã để xác nhận thân nhân vào cổng hoặc ghi nhận ra cổng</p></div></div><div class="scanner-layout"><div class="panel"><div class="panel-head"><h3>▦ QUÉT MÃ BẰNG CAMERA</h3><small>QR SCANNER</small></div><div class="scanner"><b>Đưa mã QR vào giữa khung hình</b><div class="scan-placeholder" id="scanPlaceholder"><div><span>▦</span>Camera chưa được khởi động<br>Nhấn “Bật camera” để bắt đầu</div></div><div id="qr-reader" style="width:100%;max-width:500px;margin:auto"></div><div class="scan-controls"><button class="btn btn-gold" onclick="startScan()">▣ Bật camera</button><button class="btn btn-light" onclick="stopScan()">Dừng quét</button></div><div class="scan-result" id="scanResult">Chưa có mã QR được quét.</div></div><div class="notice">Camera cần được cấp quyền truy cập và trang web phải chạy bằng HTTPS. Nếu thiết bị không hỗ trợ quét QR trực tiếp, có thể nhập mã lượt thăm ở ô bên cạnh.</div></div><div class="panel"><div class="panel-head"><h3>GHI NHẬN VÀO / RA</h3></div><div class="field"><label>Mã QR / Mã lượt thăm</label><div class="manual-code"><input id="manualQR" placeholder="Ví dụ: THAM-..."><button class="btn btn-blue" onclick="lookupQR()">Tra cứu</button></div></div><div id="qrPerson" class="notice" style="display:none"></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px"><button class="btn btn-green" style="padding:14px" onclick="submitQRAction('checkin')">✓ XÁC NHẬN VÀO</button><button class="btn btn-red" style="padding:14px" onclick="submitQRAction('checkout')">↗ XÁC NHẬN RA</button></div><div class="notice">Đơn đăng ký phải được duyệt trước khi xác nhận vào. Khi thân nhân rời đơn vị, quét lại mã và chọn “Xác nhận ra”.</div></div></div><div class="panel"><div class="panel-head"><h3>LƯỢT THĂM ĐANG Ở TRONG ĐƠN VỊ</h3><small id="insideCount">0 lượt</small></div><div class="table-wrap"><table><thead><tr><th>THÂN NHÂN</th><th>QUÂN NHÂN</th><th>ĐƠN VỊ</th><th>MÃ QR</th><th>THỜI GIAN VÀO</th><th>TRẠNG THÁI</th></tr></thead><tbody id="insideRows"></tbody></table></div></div></section>
 <section class="page" id="page-personnel"><div class="page-heading"><div><h2>Quản lý quân nhân được thăm</h2><p>Tổng hợp quân nhân xuất hiện trong các đăng ký thăm thân</p></div></div><div class="panel"><div class="panel-head"><h3>DANH SÁCH QUÂN NHÂN</h3><small>Dữ liệu tổng hợp từ các đơn đăng ký</small></div><div class="table-wrap"><table><thead><tr><th>STT</th><th>HỌ TÊN QUÂN NHÂN</th><th>ĐƠN VỊ</th><th>SỐ LƯỢT ĐĂNG KÝ</th><th>SỐ LƯỢT ĐÃ VÀO</th><th>LẦN THĂM GẦN NHẤT</th></tr></thead><tbody id="personRows"></tbody></table></div></div><div class="notice">Danh sách này được tổng hợp tự động từ dữ liệu đăng ký hiện có.</div></section>
 <section class="page" id="page-history"><div class="page-heading"><div><h2>Lịch sử thăm thân</h2><p>Theo dõi thời gian vào, thời gian ra và tình trạng các lượt thăm</p></div><button class="btn btn-gold" onclick="exportCSV()">↓ Xuất dữ liệu</button></div><div class="panel"><div class="panel-head"><h3>LỊCH SỬ CÁC LƯỢT THĂM</h3></div><div class="table-wrap"><table><thead><tr><th>STT</th><th>THÂN NHÂN</th><th>CCCD</th><th>QUAN HỆ</th><th>QUÂN NHÂN</th><th>ĐƠN VỊ</th><th>MÃ QR</th><th>THỜI GIAN VÀO</th><th>THỜI GIAN RA</th><th>TRẠNG THÁI</th></tr></thead><tbody id="historyRows"></tbody></table></div></div></section>
 <section class="page" id="page-reports"><div class="page-heading"><div><h2>Thống kê – Báo cáo</h2><p>Tổng hợp số liệu từ hệ thống đăng ký thăm thân</p></div><button class="btn btn-green" onclick="exportCSV()">↓ Xuất Excel</button></div><div class="stats"><div class="stat s-blue"><div class="stat-icon">▤</div><div><strong id="repTotal">0</strong><small>Tổng đăng ký</small></div></div><div class="stat s-green"><div class="stat-icon">✓</div><div><strong id="repApproved">0</strong><small>Đã duyệt</small></div></div><div class="stat s-orange"><div class="stat-icon">◷</div><div><strong id="repWaiting">0</strong><small>Chờ duyệt</small></div></div></div><div class="chart-grid"><div class="panel"><div class="panel-head"><h3>Trạng thái đăng ký</h3></div><div class="chart-box"><canvas id="reportStatus"></canvas></div></div><div class="panel"><div class="panel-head"><h3>Địa phương</h3></div><div class="chart-box"><canvas id="reportProvince"></canvas></div></div><div class="panel"><div class="panel-head"><h3>Đơn vị</h3></div><div class="chart-box"><canvas id="reportUnit"></canvas></div></div></div>
+</section>
 <section class="page" id="page-accounts">
   <div class="page-heading">
     <div>
@@ -1837,10 +1898,19 @@ p {
 
     <div class="form-group">
       <label>Vai trò</label>
-      <select id="userRole">
-        <option value="admin">Quản trị viên</option>
-        <option value="manager">Cán bộ quản lý</option>
+      <select id="userRole" onchange="toggleUserUnitField()">
+        <option value="admin">Chính trị viên Tiểu đoàn – chỉ xem tổng hợp</option>
+        <option value="manager">Chính trị viên Đại đội – duyệt và chốt đơn</option>
         <option value="gate">Nhân viên trực cổng</option>
+      </select>
+    </div>
+    <div class="form-group" id="userUnitField" style="display:none">
+      <label>Đại đội phụ trách</label>
+      <select id="userUnit">
+        <option value="">-- Chọn Đại đội --</option>
+        <option value="đại đội 1">Đại đội 1</option>
+        <option value="đại đội 2">Đại đội 2</option>
+        <option value="đại đội 3">Đại đội 3</option>
       </select>
     </div>
 
@@ -1902,9 +1972,9 @@ p {
 <section class="page" id="page-settings"><div class="page-heading"><div><h2>Cài đặt hệ thống</h2><p>Thông tin kết nối và trạng thái ứng dụng</p></div></div><div class="panel"><div class="quick-list"><div class="quick-item"><strong>Google Apps Script API</strong><span style="color:#16824e">Đã cấu hình</span></div><div class="quick-item"><strong>Google Sheets</strong><span>Trang tính tieudoanhy</span></div><div class="quick-item"><strong>Cột mã QR</strong><span>Cột N – maQR</span></div><div class="quick-item"><strong>Tự động làm mới</strong><span>Mỗi 5 giây</span></div><div class="quick-item"><strong>Camera quét QR</strong><span>BarcodeDetector nếu trình duyệt hỗ trợ</span></div><div class="quick-item"><strong>Ứng dụng PWA</strong><span id="pwaState">Đang kiểm tra</span></div></div><div class="notice">Không thay đổi tên trang tính hoặc thứ tự các cột A–N nếu chưa cập nhật đồng bộ trong Apps Script.</div></div></section>
 <div id="appStatus" style="text-align:center;color:#829087;font-size:10px;padding:10px"></div>
 </div></main></div><div class="toast" id="toast"></div>
-<script>
+<script src="https://unpkg.com/html5-qrcode"></script><script>
 /* GOOGLE APPS SCRIPT API */
-const API_URL="https://script.google.com/macros/s/AKfycbzYo7zZJvuBn6VRF4B_r7sCFBKyh48IW2hL7ZO0IivkZd5rUspCUaBypzn6-0O0EzdD/exec";
+const API_URL="https://script.google.com/macros/s/AKfycbwJTXZxKAIiOv0Ffo3PHw2PePpVeu7w9o0x7a-CEvir1TQ1mBazkEXbsbArkZfk-qQ_/exec";
 let data=[],filteredData=[],charts=[],scanStream=null,scanTimer=null,detector=null,lastScanned="",deferredPrompt=null;
 const $=id=>document.getElementById(id);
 
@@ -1914,6 +1984,8 @@ const $=id=>document.getElementById(id);
 
 let adminToken = sessionStorage.getItem("visitor_admin_token") || "";
 let adminUser = null;
+let rosterTotalValue = null;
+let rosterDoneValue = null;
 
 async function adminPost(payload) {
   const response = await fetch(API_URL, {
@@ -1935,8 +2007,8 @@ async function adminPost(payload) {
 
 function roleName(role) {
   return {
-    admin: "Quản trị viên",
-    manager: "Cán bộ quản lý",
+    admin: "Chính trị viên Tiểu đoàn – xem tổng hợp",
+    manager: "Chính trị viên " + (adminUser && adminUser.donvi ? adminUser.donvi : "Đại đội"),
     gate: "Nhân viên trực cổng"
   }[role] || role;
 }
@@ -2033,6 +2105,8 @@ async function adminLogin() {
 
     updateAdminInfo();
     applyAdminPermissions();
+    loadData();
+    if (["admin", "manager"].includes(adminUser.role)) loadRosterStats();
 
     if (adminUser.mustChange) {
       alert("Bạn cần đổi mật khẩu trước khi tiếp tục sử dụng hệ thống.");
@@ -2071,6 +2145,8 @@ async function initAdminSystem() {
 
     updateAdminInfo();
     applyAdminPermissions();
+    loadData();
+    if (["admin", "manager"].includes(adminUser.role)) loadRosterStats();
 
     if (adminUser.role === "admin") {
       loadAdminUsers();
@@ -2103,11 +2179,54 @@ function updateAdminInfo() {
 }
 
 function applyAdminPermissions() {
-  const accountPage = $("page-accounts");
+  if (!adminUser) return;
 
-  if (accountPage && adminUser.role !== "admin") {
-    accountPage.style.display = "none";
+  const isBattalion = adminUser.role === "admin";
+  const isCompany = adminUser.role === "manager";
+  const nav = document.querySelectorAll(".nav button");
+
+  nav.forEach(button => {
+    const page = button.dataset.page;
+    const allowed = isBattalion
+      ? ["home", "list", "qr", "personnel", "history", "reports", "accounts", "notes", "settings"].includes(page)
+      : isCompany
+        ? ["home", "list", "qr", "personnel", "history", "reports", "accounts"].includes(page)
+        : ["qr"].includes(page);
+    button.style.display = allowed ? "flex" : "none";
+  });
+
+  // Tài khoản nào cũng được vào trang thông tin phiên để đổi mật khẩu.
+  const accountPage = $("page-accounts");
+  if (accountPage) accountPage.style.display = "";
+  const accountPanels = accountPage ? accountPage.querySelectorAll(":scope > .panel") : [];
+  if (accountPanels.length >= 2) accountPanels[1].style.display = isBattalion ? "block" : "none";
+  const userForm = $("userFormPanel");
+  if (userForm) userForm.style.display = "none";
+  const logPanel = accountPanels.length >= 4 ? accountPanels[3] : null;
+  if (logPanel) logPanel.style.display = isBattalion ? "block" : "none";
+
+  // Chính trị viên Tiểu đoàn được xem toàn bộ chức năng; riêng thao tác duyệt đơn bị ẩn.
+  const home = $("page-home");
+  if (home) {
+    Array.from(home.children).forEach(el => { el.style.display = ""; });
+    const summary = $("battalionSummaryPanel");
+    if (summary) summary.style.display = isBattalion ? "block" : "none";
+    const rosterOverview = home.querySelector(".visit-overview");
+    if (rosterOverview) rosterOverview.style.display = "grid";
+    const rosterEditor = $("rosterEditor");
+    if (rosterEditor) rosterEditor.style.display = isBattalion ? "flex" : "none";
   }
+
+  const allowedPages = isBattalion
+    ? ["home", "list", "qr", "personnel", "history", "reports", "accounts", "notes", "settings"]
+    : isCompany
+      ? ["home", "list", "qr", "personnel", "history", "reports", "accounts"]
+      : ["qr"];
+  document.querySelectorAll(".page").forEach(page => {
+    const key = page.id.replace("page-", "");
+    page.style.display = allowedPages.includes(key) ? "" : "none";
+  });
+  go(isBattalion ? "home" : isCompany ? "home" : "qr");
 }
 
 // ======================================================
@@ -2148,7 +2267,7 @@ async function loadAdminUsers() {
         <td>${i + 1}</td>
         <td>${adminEscape(u.username)}</td>
         <td>${adminEscape(u.fullname)}</td>
-        <td>${adminEscape(roleName(u.role))}</td>
+        <td>${adminEscape(roleName(u.role))}${u.donvi ? " – " + adminEscape(u.donvi) : ""}</td>
         <td>${u.active ? "Đang hoạt động" : "Đã khóa"}</td>
         <td>
           <button class="btn btn-light"
@@ -2164,6 +2283,12 @@ async function loadAdminUsers() {
   }
 }
 
+function toggleUserUnitField() {
+  const role = $("userRole").value;
+  const field = $("userUnitField");
+  if (field) field.style.display = role === "manager" ? "block" : "none";
+}
+
 function showUserForm() {
   $("userFormPanel").style.display = "block";
   $("userFormTitle").textContent = "Thêm tài khoản";
@@ -2174,6 +2299,8 @@ function showUserForm() {
   $("userPassword").value = "";
   $("userRole").value = "manager";
   $("userStatus").value = "active";
+  $("userUnit").value = "";
+  toggleUserUnitField();
 }
 
 function hideUserForm() {
@@ -2198,6 +2325,8 @@ async function editAccount(username) {
     $("userPassword").value = "";
     $("userRole").value = u.role;
     $("userStatus").value = u.active ? "active" : "locked";
+    $("userUnit").value = u.donvi || "";
+    toggleUserUnitField();
 
   } catch (error) {
     toast(error.message);
@@ -2213,6 +2342,7 @@ async function saveAccount() {
     fullname: $("userFullname").value.trim(),
     password: $("userPassword").value,
     role: $("userRole").value,
+    donvi: $("userRole").value === "manager" ? $("userUnit").value : "",
     active: $("userStatus").value === "active"
   };
 
@@ -2333,6 +2463,7 @@ async function showChangePassword() {
 
     adminUser.mustChange = false;
     toast(result.message);
+    await loadData();
 
   } catch (error) {
     toast(error.message);
@@ -2353,8 +2484,8 @@ function vehicleType(value){const v=norm(value);if(v.includes("ô tô")||v.inclu
 const pageTitles={home:"BẢNG ĐIỀU HÀNH QUẢN LÝ THĂM THÂN",list:"DANH SÁCH ĐĂNG KÝ THĂM THÂN",qr:"QUÉT MÃ QR THĂM THÂN",personnel:"QUẢN LÝ QUÂN NHÂN",history:"LỊCH SỬ THĂM THÂN",reports:"THỐNG KÊ – BÁO CÁO",accounts:"QUẢN LÝ TÀI KHOẢN",notes:"GHI CHÚ & LƯU Ý",settings:"CÀI ĐẶT HỆ THỐNG"};
 
 function go(page, button) {
-  if (page === "accounts" && (!adminUser || adminUser.role !== "admin")) {
-    toast("Bạn không có quyền truy cập chức năng này.");
+  if (page === "accounts" && !adminUser) {
+    toast("Bạn cần đăng nhập để truy cập chức năng này.");
     return;
   }
 
@@ -2375,21 +2506,114 @@ function go(page, button) {
 }
 
 function toggleMenu(){$("sidebar").classList.toggle("open")}
-async function loadData(){try{const response=await fetch(API_URL,{cache:"no-store"});if(!response.ok)throw new Error("HTTP "+response.status);const result=await response.json();if(!Array.isArray(result))throw new Error("Dữ liệu trả về không phải danh sách");data=result;filteredData=[...data];$("connectionState").textContent="Đã kết nối";$("connectionState").style.color="#16824e";buildFilterOptions();renderAll();$("appStatus").textContent="Dữ liệu đã được đồng bộ: "+new Date().toLocaleTimeString("vi-VN")}catch(error){console.error("Lỗi tải dữ liệu:",error);$("connectionState").textContent="Chưa kết nối";$("connectionState").style.color="#c33";$("homeRows").innerHTML='<tr><td colspan="12" class="empty">Không tải được dữ liệu. Kiểm tra kết nối hoặc Apps Script.</td></tr>';$("appStatus").textContent="Lỗi kết nối dữ liệu. Hệ thống sẽ thử tải lại tự động."}}
+async function loadData(){
+  if (!adminToken || !adminUser) return;
+  try {
+    if (!["admin", "manager", "gate"].includes(adminUser.role)) return;
+    const result = await adminPost({
+      action: adminUser.role === "gate" ? "adminGateOrderList" : "adminOrderList"
+    });
+    if (!Array.isArray(result.orders)) throw new Error("Dữ liệu trả về không hợp lệ.");
+    data = result.orders;
+    filteredData = [...data];
+    $("connectionState").textContent = adminUser.role === "admin"
+      ? "Đã kết nối – toàn Tiểu đoàn"
+      : adminUser.role === "manager"
+        ? "Đã kết nối – " + (result.donvi || adminUser.donvi)
+        : "Đã kết nối – dữ liệu quét QR";
+    $("connectionState").style.color = "#16824e";
+    buildFilterOptions();
+    renderAll();
+    if (adminUser.role === "admin") {
+      try {
+        const summary = await adminPost({ action: "adminDashboardSummary" });
+        renderBattalionSummary(summary);
+      } catch (summaryError) {
+        console.warn("Không tải được bảng tổng hợp Tiểu đoàn:", summaryError);
+      }
+    }
+    $("appStatus").textContent = "Dữ liệu đã được đồng bộ: " + new Date().toLocaleTimeString("vi-VN");
+  } catch(error) {
+    console.error("Lỗi tải dữ liệu:", error);
+    $("connectionState").textContent = "Chưa kết nối";
+    $("connectionState").style.color = "#c33";
+    if ($("homeRows")) $("homeRows").innerHTML = '<tr><td colspan="13" class="empty">' + esc(error.message) + '</td></tr>';
+    if ($("battalionSummaryRows")) $("battalionSummaryRows").innerHTML = '<tr><td colspan="8" class="empty">' + esc(error.message) + '</td></tr>';
+    $("appStatus").textContent = "Lỗi tải dữ liệu. Vui lòng kiểm tra kết nối.";
+  }
+}
+
+function renderBattalionSummary(result) {
+  const total = result.thongke || {};
+  const units = Array.isArray(result.perUnit) ? result.perUnit : [];
+  const summary = $("battalionSummaryPanel");
+  if (summary) summary.style.display = "block";
+  const set = (id, value) => { if ($(id)) $(id).textContent = Number(value || 0).toLocaleString("vi-VN"); };
+  set("statToday", total.tongKhachDangKy);
+  set("statSoldiers", total.tongDon);
+  set("statWaiting", total.choDuyet);
+  set("statCars", total.daDuyet);
+  set("statBikes", total.daVao);
+  set("statTotal", total.daRa);
+  const cardLabels = [
+    ["statToday", "Tổng thân nhân đăng ký"],
+    ["statSoldiers", "Tổng số đơn"],
+    ["statWaiting", "Chờ duyệt"],
+    ["statCars", "Đã duyệt"],
+    ["statBikes", "Đã vào đơn vị"],
+    ["statTotal", "Đã kết thúc lượt thăm"]
+  ];
+  cardLabels.forEach(([id, label]) => {
+    const node = $(id);
+    if (node && node.parentElement.querySelector("small")) {
+      node.parentElement.querySelector("small").textContent = label;
+    }
+  });
+  set("repTotal", total.tongDon);
+  set("repApproved", total.daDuyet);
+  set("repWaiting", total.choDuyet);
+  const body = $("battalionSummaryRows");
+  if (body) {
+    const unitRows = units.map(item => {
+      const k = item.thongke || {};
+      return `<tr><td><strong>${esc(item.donvi)}</strong></td><td>${Number(k.tongDon||0)}</td><td>${Number(k.choDuyet||0)}</td><td>${Number(k.daDuyet||0)}</td><td>${Number(k.tuChoi||0)}</td><td>${Number(k.daVao||0)}</td><td>${Number(k.daRa||0)}</td><td>${Number(k.tongKhachDangKy||0)}</td></tr>`;
+    }).join("");
+    body.innerHTML = unitRows + `<tr style="font-weight:800;background:#edf3ee"><td>TỔNG TIỂU ĐOÀN</td><td>${Number(total.tongDon||0)}</td><td>${Number(total.choDuyet||0)}</td><td>${Number(total.daDuyet||0)}</td><td>${Number(total.tuChoi||0)}</td><td>${Number(total.daVao||0)}</td><td>${Number(total.daRa||0)}</td><td>${Number(total.tongKhachDangKy||0)}</td></tr>`;
+  }
+}
 function buildFilterOptions(){const unitSelect=$("fUnit"),provinceSelect=$("fProvince"),oldUnit=unitSelect.value,oldProvince=provinceSelect.value;const units=[...new Set(data.map(r=>r.donvi).filter(Boolean))].sort(),provinces=[...new Set(data.map(r=>r.tinhthanhpho).filter(Boolean))].sort();unitSelect.innerHTML='<option value="">Tất cả đơn vị</option>'+units.map(v=>`<option value="${esc(v)}">${esc(v)}</option>`).join("");provinceSelect.innerHTML='<option value="">Tất cả địa phương</option>'+provinces.map(v=>`<option value="${esc(v)}">${esc(v)}</option>`).join("");unitSelect.value=oldUnit;provinceSelect.value=oldProvince}
 function applyFilters(){function getFilter(id){const value=norm($(id).value);if(!value||value==="all"||value.startsWith("tất cả"))return"";return value}const unit=getFilter("fUnit"),level=getFilter("fLevel"),province=getFilter("fProvince"),date=$("fDate").value,soldier=getFilter("fSoldier"),visitor=getFilter("fVisitor"),vehicle=getFilter("fVehicle"),status=getFilter("fStatus");filteredData=data.filter(r=>{const unitName=norm(r.donvi),provinceName=norm(r.tinhthanhpho),visitDate=String(r.dukienthoigiantham||"").trim().slice(0,10);return(!unit||unitName===unit)&&(!level||unitName.includes(level))&&(!province||provinceName===province)&&(!date||visitDate===date)&&(!soldier||norm(r.quannhan).includes(soldier))&&(!visitor||norm(r.hoten).includes(visitor))&&(!vehicle||norm(vehicleType(r.phuongtien)).includes(vehicle))&&(!status||norm(statusOf(r))===status)});renderHomeTable(filteredData);$("tableCount").textContent=filteredData.length+" / "+data.length+" bản ghi"}
 function resetFilters(){["fUnit","fLevel","fProvince","fDate","fSoldier","fVisitor","fVehicle","fStatus"].forEach(id=>$(id).value="");filteredData=[...data];renderHomeTable(filteredData);$("tableCount").textContent=filteredData.length+" bản ghi"}
-function actionButtons(r){const index=data.indexOf(r),canApprove=statusOf(r)==="Chờ duyệt";return `<div class="action-group"><button class="mini approve" ${canApprove?"":"disabled"} onclick="duyet(${index})">Duyệt</button><button class="mini delete" onclick="xoa(${index})">Xóa</button></div>`}
-function renderHomeTable(rows){$("homeRows").innerHTML=rows.length?rows.map((r,i)=>`<tr><td>${i+1}</td><td class="name-cell">${esc(r.hoten)}</td><td>${esc(r.cccd)}</td><td>${esc(r.quanhe)}</td><td>${esc(r.soluong)}</td><td>${esc(r.quannhan)}</td><td>${esc(r.donvi)}</td><td>${esc(r.tinhthanhpho)}</td><td>${esc(vehicleType(r.phuongtien))}</td><td>${esc(dateText(r.dukienthoigiantham))}</td><td>${statusHTML(statusOf(r))}</td><td>${actionButtons(r)}</td></tr>`).join(""):'<tr><td colspan="12" class="empty">Không có dữ liệu phù hợp.</td></tr>'}
+function actionButtons(r){if(adminUser && adminUser.role==="admin")return `<span class="muted">Chỉ xem</span>`;const index=data.indexOf(r);const canApprove=statusOf(r)==="Chờ duyệt";return `<div class="action-group"><button class="mini approve" ${canApprove?"":"disabled"} onclick="duyet(${index})">Duyệt</button><button class="mini delete" onclick="xoa(${index})">Xóa</button></div>`}
+	
+function renderHomeTable(rows){$("homeRows").innerHTML=rows.length?rows.map((r,i)=>`<tr><td>${i+1}</td><td class="name-cell">${esc(r.hoten)}</td><td>${esc(r.cccd)}</td> <td>${esc(r.sdt)}</td><td>${esc(r.quanhe)}</td><td>${esc(r.soluong)}</td><td>${esc(r.quannhan)}</td><td>${esc(r.donvi)}</td><td>${esc(r.tinhthanhpho)}</td><td>${esc(vehicleType(r.phuongtien))}</td><td>${esc(dateText(r.dukienthoigiantham))}</td><td>${statusHTML(statusOf(r))}</td><td>${actionButtons(r)}</td></tr>`).join(""):'<tr><td colspan="12" class="empty">Không có dữ liệu phù hợp.</td></tr>'}
 function renderList(){$("listCount").textContent=data.length+" bản ghi";$("listRows").innerHTML=data.length?data.map((r,i)=>`<tr><td>${i+1}</td><td class="name-cell">${esc(r.hoten)}</td><td>${esc(r.cccd)}</td><td>${esc(r.quanhe)}</td><td>${esc(r.soluong)}</td><td>${esc(r.phuongtien)}</td><td>${esc(r.quannhan)}</td><td>${esc(r.sdt)}</td><td>${esc(r.tinhthanhpho)}</td><td>${esc(r.donvi)}</td><td>${esc(r.maQR||"Chưa có mã")}</td><td>${statusHTML(statusOf(r))}</td><td>${esc(dateText(r.thoigianvao))}</td><td>${esc(dateText(r.thoigianra))}</td><td>${actionButtons(r)}</td></tr>`).join(""):'<tr><td colspan="15" class="empty">Chưa có đơn đăng ký.</td></tr>'}
 function renderHistory(){const rows=data.filter(r=>r.thoigianvao||r.thoigianra||statusOf(r)==="Đã ra"||statusOf(r)==="Đã vào");$("historyRows").innerHTML=rows.length?rows.map((r,i)=>`<tr><td>${i+1}</td><td class="name-cell">${esc(r.hoten)}</td><td>${esc(r.cccd)}</td><td>${esc(r.quanhe)}</td><td>${esc(r.quannhan)}</td><td>${esc(r.donvi)}</td><td>${esc(r.maQR)}</td><td>${esc(dateText(r.thoigianvao))}</td><td>${esc(dateText(r.thoigianra))}</td><td>${statusHTML(statusOf(r))}</td></tr>`).join(""):'<tr><td colspan="10" class="empty">Chưa có lịch sử vào/ra.</td></tr>'}
-function renderInside(){const rows=data.filter(r=>statusOf(r)==="Đã vào");$("insideCount").textContent=rows.length+" lượt";$("insideRows").innerHTML=rows.length?rows.map(r=>`<tr><td class="name-cell">${esc(r.hoten)}</td><td>${esc(r.quannhan)}</td><td>${esc(r.donvi)}</td><td>${esc(r.maQR)}</td><td>${esc(dateText(r.thoigianvao))}</td><td>${statusHTML(statusOf(r))}</td></tr>`).join(""):'<tr><td colspan="6" class="empty">Hiện không có lượt thăm đang ở trong đơn vị.</td></tr>'}
+
+	function renderInside() {
+  const rows = data.filter(r => statusOf(r) === "Đã vào");
+
+  $("insideCount").textContent = rows.length + " lượt";
+
+  $("insideRows").innerHTML = rows.length
+    ? rows.map(r => `
+        <tr>
+          <td class="name-cell">${esc(r.hoten)}</td>
+          <td>${esc(r.quannhan)}</td>
+          <td>${esc(r.donvi)}</td>
+          <td>${esc(r.maQR)}</td>
+          <td>${esc(dateText(r.thoigianvao))}</td>
+          <td>${statusHTML(statusOf(r))}</td>
+        </tr>
+      `).join("")
+    : '<tr><td colspan="6" class="empty">Hiện không có lượt thăm đang ở trong đơn vị.</td></tr>';
+}
 function renderPersonnel(){const people={};data.forEach(r=>{const key=norm(r.quannhan)+"|"+norm(r.donvi);if(!r.quannhan)return;if(!people[key])people[key]={name:r.quannhan,unit:r.donvi,total:0,inside:0,last:""};people[key].total++;if(statusOf(r)==="Đã vào"||statusOf(r)==="Đã ra")people[key].inside++;const time=r.dukienthoigiantham||"";if(time>people[key].last)people[key].last=time});const rows=Object.values(people);$("personRows").innerHTML=rows.length?rows.map((p,i)=>`<tr><td>${i+1}</td><td class="name-cell">${esc(p.name)}</td><td>${esc(p.unit)}</td><td>${p.total}</td><td>${p.inside}</td><td>${esc(dateText(p.last))}</td></tr>`).join(""):'<tr><td colspan="6" class="empty">Chưa có dữ liệu quân nhân.</td></tr>'}
 function countBy(list,getter){return list.reduce((acc,r)=>{const key=getter(r)||"Không xác định";acc[key]=(acc[key]||0)+1;return acc},{})}
 function updateStats(){const today=todayString(),todayRows=data.filter(r=>String(r.thoigianvao||"").trim().slice(0,10)===today),totalPeopleToday=todayRows.reduce((total,r)=>total+(Number(r.soluong)||1),0),soldiers=new Set(data.map(r=>norm(r.quannhan)).filter(Boolean)),waiting=data.filter(r=>statusOf(r)==="Chờ duyệt"||statusOf(r)==="Đã duyệt"),cars=data.filter(r=>norm(r.phuongtien).includes("ô tô")||norm(r.phuongtien).includes("oto")),bikes=data.filter(r=>norm(r.phuongtien).includes("xe máy"));$("statToday").textContent=totalPeopleToday;$("statSoldiers").textContent=soldiers.size;$("statWaiting").textContent=waiting.length;$("statCars").textContent=cars.length;$("statBikes").textContent=bikes.length;$("statTotal").textContent=data.length;$("repTotal").textContent=data.length;$("repApproved").textContent=data.filter(r=>["Đã duyệt","Đã vào","Đã ra"].includes(statusOf(r))).length;$("repWaiting").textContent=data.filter(r=>statusOf(r)==="Chờ duyệt").length}
 function drawChart(canvasId,type,labels,values,colors,title){const canvas=$(canvasId);if(!canvas)return;const old=Chart.getChart(canvas);if(old)old.destroy();const chart=new Chart(canvas.getContext("2d"),{type,data:{labels,datasets:[{label:title,data:values,backgroundColor:colors,borderWidth:1,borderRadius:type==="bar"?5:0}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:type==="doughnut"||type==="pie"?"bottom":"top"}},scales:type==="bar"?{y:{beginAtZero:true,ticks:{precision:0}}}:{}}});charts.push(chart)}
 function drawCharts(){const status=countBy(data,r=>statusOf(r)),vehicle=countBy(data,r=>vehicleType(r.phuongtien)),province=countBy(data,r=>r.tinhthanhpho||"Không xác định"),unit=countBy(data,r=>r.donvi||"Không xác định"),palette=["#e8b849","#15945c","#3188bf","#9b72c7","#d65b50","#35a5a0","#7a967f"];drawChart("statusChart","doughnut",Object.keys(status),Object.values(status),palette,"Trạng thái");drawChart("vehicleChart","bar",Object.keys(vehicle),Object.values(vehicle),["#2879b7","#e6a63b","#15945c","#9b72c7"],"Phương tiện");drawChart("reportStatus","doughnut",Object.keys(status),Object.values(status),palette,"Trạng thái");drawChart("reportProvince","bar",Object.keys(province),Object.values(province),["#15945c"],"Địa phương");drawChart("reportUnit","bar",Object.keys(unit),Object.values(unit),["#e6a63b"],"Đơn vị")}
-function renderAll(){updateStats();renderHomeTable(filteredData);$("tableCount").textContent=filteredData.length+" bản ghi";renderList();renderHistory();renderInside();renderPersonnel();drawCharts()}
+function renderAll(){updateStats();updateRosterCards();renderHomeTable(filteredData);$("tableCount").textContent=filteredData.length+" bản ghi";renderList();renderHistory();renderInside();renderPersonnel();drawCharts()}
 async function postAction(payload) {
   const body = {
     ...payload,
@@ -2424,7 +2648,7 @@ async function duyet(index) {
   try {
     await postAction({
       action: "update",
-      row: index,
+      row: Number(row.rowIndex),
       trangthai: "Đã duyệt"
     });
 
@@ -2446,7 +2670,7 @@ async function xoa(index) {
   try {
     const result = await postAction({
       action: "delete",
-      row: index
+      row: Number(row.rowIndex)
     });
 
     toast(result.message || "Đã xóa đăng ký thành công.");
@@ -2457,14 +2681,117 @@ async function xoa(index) {
     toast(e.message || "Không gửi được yêu cầu xóa.");
   }
 }
-function setScanResult(message){$("scanResult").textContent=message}
-function useScannedCode(code){code=String(code||"").trim();if(!code)return;$("manualQR").value=code;setScanResult("Đã nhận mã: "+code);lookupQR()}
-async function startScan(){if(!("BarcodeDetector"in window)){toast("Trình duyệt này chưa hỗ trợ quét QR tự động. Hãy nhập mã thủ công.");return}try{detector=new BarcodeDetector({formats:["qr_code"]});scanStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"environment"}},audio:false});const video=$("video");video.srcObject=scanStream;video.style.display="block";$("scanPlaceholder").style.display="none";await video.play();setScanResult("Camera đang hoạt động. Đưa mã QR vào khung hình.");scanTimer=setInterval(async()=>{if(video.readyState!==video.HAVE_ENOUGH_DATA)return;try{const codes=await detector.detect(video);if(codes.length){const code=codes[0].rawValue;if(code&&code!==lastScanned){lastScanned=code;useScannedCode(code);setTimeout(()=>lastScanned="",2500)}}}catch(err){console.warn("Lỗi nhận diện QR",err)}},500)}catch(error){console.error(error);toast("Không mở được camera. Kiểm tra quyền truy cập camera của trình duyệt.");stopScan()}}
-function stopScan(){if(scanTimer){clearInterval(scanTimer);scanTimer=null}if(scanStream){scanStream.getTracks().forEach(track=>track.stop());scanStream=null}const video=$("video");video.pause();video.srcObject=null;video.style.display="none";$("scanPlaceholder").style.display="grid";setScanResult("Camera đã dừng.")}
-function findByQR(code){return data.find(r=>String(r.maQR||"").trim().toUpperCase()===String(code||"").trim().toUpperCase())}
-function lookupQR(){const code=$("manualQR").value.trim();if(!code){toast("Vui lòng nhập hoặc quét mã QR.");return}const row=findByQR(code),box=$("qrPerson");if(!row){box.style.display="block";box.textContent="Không tìm thấy mã QR này trong danh sách đăng ký.";return}box.style.display="block";box.innerHTML=`<strong>ĐÃ TÌM THẤY ĐĂNG KÝ</strong><br>Thân nhân: ${esc(row.hoten)}<br>Quân nhân: ${esc(row.quannhan)}<br>Đơn vị: ${esc(row.donvi)}<br>Số lượng: ${esc(row.soluong)}<br>Trạng thái: ${esc(statusOf(row))}`}
+let qrScanner = null;
+let scanLocked = false;
 
-async function submitQRAction(action) {
+function setScanResult(message) {
+  $("scanResult").textContent = message;
+}
+
+function useScannedCode(code) {
+  code = String(code || "").trim();
+  if (!code) return;
+
+  $("manualQR").value = code;
+  setScanResult("Đã nhận mã: " + code);
+
+  stopScan();
+  lookupQR();
+}
+
+async function startScan() {
+  try {
+    if (!window.Html5Qrcode) {
+      toast("Không tải được thư viện quét QR. Vui lòng tải lại trang.");
+      return;
+    }
+
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      toast("Trang web cần chạy bằng HTTPS để sử dụng camera.");
+      return;
+    }
+
+    scanLocked = false;
+
+    if (!qrScanner) {
+      qrScanner = new Html5Qrcode("qr-reader");
+    }
+
+    $("scanPlaceholder").style.display = "none";
+    setScanResult("Đang mở camera...");
+
+    await qrScanner.start(
+      { facingMode: "environment" },
+      {
+        fps: 10,
+        qrbox: { width: 250, height: 250 },
+        aspectRatio: 1
+      },
+      (decodedText) => {
+        if (scanLocked) return;
+        scanLocked = true;
+        useScannedCode(decodedText);
+      },
+      () => {}
+    );
+
+    setScanResult("Camera đang hoạt động. Đưa mã QR vào khung hình.");
+
+  } catch (error) {
+    console.error("Lỗi camera:", error);
+    $("scanPlaceholder").style.display = "grid";
+    setScanResult("Không thể mở camera.");
+    toast("Không mở được camera. Hãy cấp quyền camera cho trình duyệt.");
+  }
+}
+
+async function stopScan() {
+  scanLocked = true;
+
+  if (qrScanner) {
+    try {
+      if (qrScanner.isScanning) {
+        await qrScanner.stop();
+      }
+      qrScanner.clear();
+    } catch (error) {
+      console.warn("Lỗi dừng camera:", error);
+    }
+  }
+
+  $("scanPlaceholder").style.display = "grid";
+}
+	function findByQR(code){return data.find(r=>String(r.maQR||"").trim().toUpperCase()===String(code||"").trim().toUpperCase())}
+	async function lookupQR() {
+  const code = $("manualQR").value.trim();
+
+  if (!code) {
+    toast("Vui lòng nhập hoặc quét mã QR.");
+    return;
+  }
+
+  const row = findByQR(code);
+  const box = $("qrPerson");
+
+  if (!row) {
+    box.style.display = "block";
+    box.textContent = "Không tìm thấy mã QR này trong danh sách đăng ký.";
+    return;
+  }
+
+  box.style.display = "block";
+  box.innerHTML = `
+    <strong>ĐÃ TÌM THẤY ĐĂNG KÝ</strong><br>
+    Người đại diện: ${esc(row.hoten)}<br>
+    Số điện thoại: ${esc(row.sdt || "")}<br>
+    Quân nhân: ${esc(row.quannhan)}<br>
+    Đơn vị: ${esc(row.donvi)}<br>
+    Số lượng thân nhân: ${esc(row.soluong)}<br>
+    Mã QR: ${esc(row.maQR)}<br>
+    Trạng thái: ${statusHTML(statusOf(row))}
+  `;
+}
+	async function submitQRAction(action) {
   const code = $("manualQR").value.trim();
 
   if (!code) {
@@ -2479,23 +2806,25 @@ async function submitQRAction(action) {
     return;
   }
 
-  if (action === "checkin" && statusOf(row) !== "Đã duyệt") {
-    toast(statusOf(row) === "Đã vào"
+  const currentStatus = statusOf(row);
+
+  if (action === "checkin" && currentStatus !== "Đã duyệt") {
+    toast(currentStatus === "Đã vào"
       ? "Lượt thăm này đã được xác nhận vào."
       : "Chỉ được xác nhận vào đối với đơn đã duyệt.");
     return;
   }
 
-  if (action === "checkout" && statusOf(row) !== "Đã vào") {
-    toast(statusOf(row) === "Đã ra"
+  if (action === "checkout" && currentStatus !== "Đã vào") {
+    toast(currentStatus === "Đã ra"
       ? "Lượt thăm này đã được xác nhận ra."
       : "Lượt thăm chưa được xác nhận vào.");
     return;
   }
 
   const question = action === "checkin"
-    ? "Xác nhận thân nhân " + row.hoten + " VÀO đơn vị?"
-    : "Xác nhận thân nhân " + row.hoten + " ĐÃ RA khỏi đơn vị?";
+    ? "Xác nhận TOÀN BỘ nhóm thân nhân của " + row.hoten + " VÀO đơn vị?"
+    : "Xác nhận TOÀN BỘ nhóm thân nhân của " + row.hoten + " ĐÃ RA khỏi đơn vị?";
 
   if (!confirm(question)) return;
 
@@ -2506,14 +2835,24 @@ async function submitQRAction(action) {
     });
 
     toast(result.message || "Đã xác nhận thành công.");
-    setScanResult("Đã xử lý mã " + code + " thành công.");
-    setTimeout(loadData, 1200);
+
+    setScanResult(
+      action === "checkin"
+        ? "Đã xác nhận nhóm thân nhân vào đơn vị."
+        : "Đã xác nhận nhóm thân nhân ra khỏi đơn vị."
+    );
+
+    $("qrPerson").innerHTML +=
+      `<br><strong>${action === "checkin" ? "ĐÃ XÁC NHẬN VÀO" : "ĐÃ XÁC NHẬN RA"}</strong>`;
+
+    setTimeout(loadData, 1000);
 
   } catch (error) {
     console.error(error);
     toast(error.message || "Không gửi được yêu cầu.");
   }
 }
+	
 
 function exportCSV(){const rows=[["STT","Họ tên thân nhân","CCCD","Quan hệ","Số lượng","Phương tiện","Quân nhân","SĐT","Tỉnh thành","Đơn vị","Thời gian dự kiến","Trạng thái","Thời gian vào","Thời gian ra","Mã QR"],...filteredData.map((r,i)=>[i+1,r.hoten,r.cccd,r.quanhe,r.soluong,r.phuongtien,r.quannhan,r.sdt,r.tinhthanhpho,r.donvi,r.dukienthoigiantham,statusOf(r),r.thoigianvao,r.thoigianra,r.maQR])];const csv="\uFEFF"+rows.map(row=>row.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(",")).join("\r\n"),blob=new Blob([csv],{type:"text/csv;charset=utf-8;"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="Danh_sach_tham_than_"+todayString()+".csv";document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);toast("Đã xuất danh sách. Có thể mở tệp bằng Excel.")}
 function saveNotes(){localStorage.setItem("visitor_admin_notes",$("notesText").value);toast("Đã lưu ghi chú trên thiết bị này.")}
@@ -2528,6 +2867,179 @@ async function installApp(){if(isInstalled()){alert("Ứng dụng đã được 
 window.addEventListener("appinstalled",()=>{$("installBtn").style.display="none";$("pwaState").textContent="Đã cài đặt";$("appStatus").textContent="Đã cài đặt ứng dụng thành công."});
 if("serviceWorker"in navigator){window.addEventListener("load",()=>{navigator.serviceWorker.register("./sw.js").then(()=>console.log("Service Worker đã hoạt động")).catch(err=>console.error("Lỗi Service Worker:",err))})}
 loadData();setInterval(loadData,5000);
+async function kiemTraKetNoiThongKe() {
+  try {
+    const result = await adminPost({
+      action: "adminDashboardSummary"
+    });
+
+    console.log("Kết quả thống kê:", result);
+
+    if (!result.success) {
+      throw new Error(result.message || "Không lấy được thống kê.");
+    }
+
+    return result.thongke;
+
+  } catch (error) {
+    console.error("Lỗi kết nối thống kê:", error);
+    return null;
+  }
+}function capNhatBaOThongKe(data) {
+  const format = value =>
+    Number.isInteger(value) && value >= 0
+      ? value.toLocaleString("vi-VN")
+      : "—";
+
+  document.getElementById("visitRosterTotal")
+    .textContent = format(data.tongQuanSo);
+
+  document.getElementById("visitRosterDone")
+    .textContent = format(data.daDuocTham);
+
+  document.getElementById("visitRosterPending")
+    .textContent = format(data.chuaDuocTham);
+}
+
+// Tải tổng quân số và danh sách quân nhân từ Google Sheets.
+let rosterPeople = [];
+
+async function loadRosterStats() {
+  if (!adminToken || !adminUser || !["admin", "manager"].includes(adminUser.role)) return;
+  try {
+    const result = await adminPost({ action: "adminRosterStatsGet" });
+    rosterTotalValue = Number(result.tongQuanSo) || 0;
+    rosterDoneValue = Number(result.daDuocTham) || 0;
+    const editor = $("rosterEditor");
+    if (editor) editor.style.display = adminUser.role === "admin" ? "flex" : "none";
+    updateRosterCards();
+    if (adminUser.role === "admin") await loadRosterPeople();
+  } catch (error) {
+    console.error("Không tải được thống kê quân số:", error);
+    const message = $("rosterSaveMessage");
+    if (message) message.textContent = error.message;
+  }
+}
+
+function updateRosterCards() {
+  const total = Number.isInteger(rosterTotalValue) && rosterTotalValue >= 0 ? rosterTotalValue : null;
+  const done = Number.isInteger(rosterDoneValue) && rosterDoneValue >= 0 ? rosterDoneValue : null;
+  const format = value => Number.isInteger(value) && value >= 0 ? value.toLocaleString("vi-VN") : "—";
+  $("visitRosterTotal").textContent = format(total);
+  $("visitRosterDone").textContent = format(done);
+  $("visitRosterPending").textContent = total === null || done === null
+    ? "—"
+    : format(Math.max(0, total - done));
+}
+
+function toggleRosterManager(show) {
+  const panel = $("rosterManagerPanel");
+  if (!panel) return;
+  const shouldShow = typeof show === "boolean" ? show : panel.style.display === "none";
+  panel.style.display = shouldShow ? "block" : "none";
+  if (shouldShow) loadRosterPeople();
+}
+
+async function loadRosterPeople() {
+  if (!adminUser || adminUser.role !== "admin") return;
+  try {
+    const result = await adminPost({ action: "adminRosterList" });
+    rosterPeople = Array.isArray(result.quanNhan) ? result.quanNhan : [];
+    renderRosterPeople();
+    rosterTotalValue = rosterPeople.length;
+    updateRosterCards();
+    $("rosterSaveMessage").textContent = "Danh sách quân nhân đã được đồng bộ từ Google Sheets.";
+  } catch (error) {
+    $("rosterPeopleRows").innerHTML = `<tr><td colspan="6" class="empty">${adminEscape(error.message)}</td></tr>`;
+    toast(error.message);
+  }
+}
+
+function renderRosterPeople() {
+  const body = $("rosterPeopleRows");
+  if (!body) return;
+  $("rosterPeopleCount").textContent = rosterPeople.length + " quân nhân";
+  body.innerHTML = rosterPeople.length ? rosterPeople.map((p, i) => `
+    <tr>
+      <td>${i + 1}</td>
+      <td class="name-cell">${adminEscape(p.hoTen)}</td>
+      <td>${adminEscape(p.donVi)}</td>
+      <td>${adminEscape(p.capBac)}</td>
+      <td>${adminEscape(p.chucVu)}</td>
+      <td><div class="action-group">
+        <button class="mini approve" type="button" onclick="editRosterPerson(${JSON.stringify(p.id)})">Sửa</button>
+        <button class="mini delete" type="button" onclick="deleteRosterPerson(${JSON.stringify(p.id)})">Xóa</button>
+      </div></td>
+    </tr>`).join("") : '<tr><td colspan="6" class="empty">Chưa có quân nhân. Hãy nhập thông tin ở phía trên.</td></tr>';
+}
+
+function resetRosterPersonForm() {
+  $("rosterPersonId").value = "";
+  $("rosterPersonName").value = "";
+  $("rosterPersonUnit").value = "";
+  $("rosterPersonRank").value = "";
+  $("rosterPersonPosition").value = "";
+  $("rosterFormTitle").textContent = "THÊM QUÂN NHÂN";
+  $("saveRosterPersonBtn").textContent = "Lưu quân nhân";
+}
+
+function editRosterPerson(id) {
+  const person = rosterPeople.find(p => p.id === id);
+  if (!person) return toast("Không tìm thấy quân nhân cần sửa.");
+  $("rosterPersonId").value = person.id;
+  $("rosterPersonName").value = person.hoTen || "";
+  $("rosterPersonUnit").value = person.donVi || "";
+  $("rosterPersonRank").value = person.capBac || "";
+  $("rosterPersonPosition").value = person.chucVu || "";
+  $("rosterFormTitle").textContent = "CHỈNH SỬA QUÂN NHÂN";
+  $("saveRosterPersonBtn").textContent = "Cập nhật quân nhân";
+  $("rosterPersonName").focus();
+}
+
+async function saveRosterPerson() {
+  if (!adminUser || adminUser.role !== "admin") return toast("Bạn không có quyền quản lý danh sách quân nhân.");
+  const payload = {
+    action: "adminRosterSave",
+    id: $("rosterPersonId").value.trim(),
+    hoTen: $("rosterPersonName").value.trim(),
+    donVi: $("rosterPersonUnit").value.trim(),
+    capBac: $("rosterPersonRank").value.trim(),
+    chucVu: $("rosterPersonPosition").value.trim()
+  };
+  if (!payload.hoTen || !payload.donVi || !payload.capBac || !payload.chucVu) {
+    toast("Vui lòng nhập đầy đủ họ tên, đơn vị, cấp bậc và chức vụ.");
+    return;
+  }
+  const button = $("saveRosterPersonBtn");
+  button.disabled = true;
+  try {
+    const result = await adminPost(payload);
+    toast(result.message || "Đã lưu quân nhân.");
+    resetRosterPersonForm();
+    await loadRosterPeople();
+    await loadRosterStats();
+  } catch (error) {
+    toast(error.message);
+  } finally {
+    button.disabled = false;
+  }
+}
+
+async function deleteRosterPerson(id) {
+  const person = rosterPeople.find(p => p.id === id);
+  if (!person) return;
+  if (!confirm("Bạn có chắc chắn muốn xóa quân nhân " + person.hoTen + " khỏi danh sách?")) return;
+  try {
+    const result = await adminPost({ action: "adminRosterDelete", id });
+    toast(result.message || "Đã xóa quân nhân.");
+    if ($("rosterPersonId").value === id) resetRosterPersonForm();
+    await loadRosterPeople();
+    await loadRosterStats();
+  } catch (error) {
+    toast(error.message);
+  }
+}
+
 </script>
 </body>
 </html>
