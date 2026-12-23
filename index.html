@@ -1711,6 +1711,8 @@ p {
 #rosterManagerPanel .action-group{display:flex;gap:6px;flex-wrap:wrap}
 @media(max-width:650px){.roster-editor{gap:8px;padding:10px}.roster-editor label{flex-basis:100%}.roster-editor .btn{white-space:nowrap}.roster-editor small{line-height:1.5}}
 
+
+#scheduleHomeTile[hidden],.nav button[data-page="schedule"][hidden]{display:none!important}.fn-schedule{background:linear-gradient(120deg,#075b42,#25885c)!important;--banner-color-1:#075b42;--banner-color-2:#25885c}.fn-schedule::before{background:linear-gradient(120deg,#063c27,#25885c)!important}.schedule-edit-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.schedule-edit-grid input,#scheduleNote,#rosterPersonUnit{width:100%;padding:10px;border:1px solid #cbded1;border-radius:8px;font:inherit;color:#153f2b;background:#fff;min-width:0}.schedule-publish{display:flex;gap:8px;align-items:center;font-weight:700;margin:14px 0;color:#16583a}.schedule-actions{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}.schedule-publish input{width:18px;height:18px;accent-color:#167548}#scheduleMessage{min-height:20px;font-size:13px;font-weight:700;color:#16583a}#scheduleRows td:nth-child(4){white-space:pre-wrap;overflow-wrap:anywhere;min-width:150px;max-width:450px}@media(max-width:650px){.schedule-edit-grid{grid-template-columns:1fr}.schedule-actions .btn{flex:1}}
 </style>
 </head>
 <body>
@@ -1722,6 +1724,7 @@ p {
   <div class="nav-title"></div>
   <nav class="nav">
     <button class="active" data-page="home" onclick="go('home',this)"><span class="nav-icon">⌂</span>Tổng quan</button>
+    <button data-page="schedule" hidden onclick="go('schedule',this)" style="display:none"><span class="nav-icon">▣</span>Lịch thăm chiến sĩ</button>
     <button data-page="list" onclick="go('list',this)"><span class="nav-icon">▤</span>Danh sách đăng ký</button>
     <button data-page="qr" onclick="go('qr',this)"><span class="nav-icon">▦</span>Quét mã QR</button>
     <button data-page="personnel" onclick="go('personnel',this)"><span class="nav-icon">♙</span>Quản lý quân nhân</button>
@@ -1756,7 +1759,7 @@ p {
     <input type="hidden" id="rosterPersonId">
     <div class="filter-grid">
       <div class="field"><label>Họ và tên quân nhân</label><input id="rosterPersonName" type="text" placeholder="Nhập họ và tên"></div>
-      <div class="field"><label>Đơn vị</label><input id="rosterPersonUnit" type="text" placeholder="Ví dụ: Đại đội 1, Tiểu đoàn 2"></div>
+      <div class="field"><label>Đơn vị</label><select id="rosterPersonUnit"><option value="">-- Chọn đơn vị --</option><option value="đại đội 5">Đại đội 5</option><option value="đại đội 6">Đại đội 6</option><option value="đại đội 7">Đại đội 7</option><option value="đại đội 8">Đại đội 8</option><option value="trung đội smpk12,7">Trung đội SMPK12,7</option><option value="trung đội thông tin">Trung đội Thông tin</option><option value="trung đội spg9">Trung đội SPG9</option><option value="trung đội phục vụ">Trung đội Phục vụ</option><option value="tiểu đội vận tải">Tiểu đội Vận tải</option><option value="tiểu đoàn bộ">Tiểu đoàn bộ</option></select></div>
       <div class="field"><label>Cấp bậc</label><input id="rosterPersonRank" type="text" placeholder="Ví dụ: Binh nhất, Trung sĩ, Đại úy"></div>
       <div class="field"><label>Chức vụ</label><input id="rosterPersonPosition" type="text" placeholder="Ví dụ: Tiểu đội trưởng, Trung đội trưởng"></div>
     </div>
@@ -1776,7 +1779,7 @@ p {
     <div class="stat visit-pending"><div class="stat-icon" aria-hidden="true">◷</div><div><strong id="visitRosterPending">—</strong><small>Chưa được thăm</small></div></div>
   </div>
   <div id="battalionSummaryPanel" class="panel" style="display:none">
-    <div class="panel-head"><h3>THỐNG KÊ TỔNG HỢP 03 ĐẠI ĐỘI</h3><small>Chỉ xem số liệu, không hiển thị hồ sơ đăng ký</small></div>
+    <div class="panel-head"><h3>THỐNG KÊ TỔNG HỢP 10 ĐƠN VỊ TRỰC THUỘC TIỂU ĐOÀN</h3><small>Chỉ xem số liệu, không hiển thị hồ sơ đăng ký</small></div>
     <div class="table-wrap"><table><thead><tr><th>ĐƠN VỊ</th><th>TỔNG ĐƠN</th><th>CHỜ DUYỆT</th><th>ĐÃ DUYỆT</th><th>TỪ CHỐI</th><th>ĐÃ VÀO</th><th>ĐÃ RA</th><th>TỔNG KHÁCH</th></tr></thead><tbody id="battalionSummaryRows"></tbody></table></div>
   </div>
   <div class="stats">
@@ -1788,6 +1791,7 @@ p {
     <div class="stat s-teal"><div class="stat-icon">▤</div><div><strong id="statTotal">0</strong><small>Tổng lượt đăng ký</small></div></div>
   </div>
   <div class="function-grid">
+    <div id="scheduleHomeTile" hidden class="function-card fn-schedule" onclick="go('schedule')" style="display:none"><div class="function-icon">▣</div><div class="function-info"><strong>THÔNG BÁO LỊCH THĂM</strong><small>Ấn định ngày giờ, công bố cho người nhà</small></div></div>
     <div class="function-card fn-blue" onclick="go('list')"><div class="function-icon">📋</div><div class="function-info"><strong>DANH SÁCH ĐĂNG KÝ</strong><small>Quản lý và phê duyệt các lượt đăng ký thăm thân</small></div></div>
     <div class="function-card fn-green" onclick="go('qr')"><div class="function-icon">▦</div><div class="function-info"><strong>QUÉT MÃ QR</strong><small>Xác nhận thân nhân vào và ra đơn vị</small></div></div>
     <div class="function-card fn-orange" onclick="go('personnel')"><div class="function-icon">♙</div><div class="function-info"><strong>QUẢN LÝ QUÂN NHÂN</strong><small>Tra cứu quân nhân được thân nhân đến thăm</small></div></div>
@@ -1798,7 +1802,7 @@ p {
   <div class="panel"><div class="panel-head"><h3>⌕ BỘ LỌC TÌM KIẾM</h3><small>Lọc dữ liệu đăng ký thăm thân</small></div>
     <div class="filter-grid">
       <div class="field"><label>Đơn vị</label><select id="fUnit"><option value="">Tất cả đơn vị</option></select></div>
-      <div class="field"><label>Cấp đơn vị</label><select id="fLevel"><option value="">Tất cả cấp</option><option value="đại đội">Đại đội</option><option value="tiểu đoàn">Tiểu đoàn</option><option value="trung đoàn">Trung đoàn</option></select></div>
+      <div class="field"><label>Cấp đơn vị</label><select id="fLevel"><option value="">Tất cả cấp</option><option value="đại đội">Đại đội</option><option value="trung đội">Trung đội</option><option value="tiểu đội">Tiểu đội</option><option value="tiểu đoàn">Tiểu đoàn bộ</option></select></div>
       <div class="field"><label>Địa phương</label><select id="fProvince"><option value="">Tất cả địa phương</option></select></div>
       <div class="field"><label>Ngày thăm</label><input type="date" id="fDate"></div>
       <div class="field"><label>Quân nhân được thăm</label><input id="fSoldier" placeholder="Nhập tên quân nhân..."></div>
@@ -1810,6 +1814,25 @@ p {
   </div>
   <div class="panel"><div class="panel-head"><h3>▤ DANH SÁCH NGƯỜI NHÀ ĐẾN THĂM</h3><small id="tableCount">0 bản ghi</small></div><div class="table-wrap"><table><thead><tr><th>STT</th><th>HỌ TÊN THÂN NHÂN</th><th>CCCD</th><th>SĐT</th><th>QUAN HỆ</th><th>SỐ LƯỢNG</th><th>QUÂN NHÂN ĐƯỢC THĂM</th><th>ĐƠN VỊ</th><th>ĐỊA PHƯƠNG</th><th>PHƯƠNG TIỆN</th><th>THỜI GIAN DỰ KIẾN</th><th>TRẠNG THÁI</th><th>THAO TÁC</th></tr></thead><tbody id="homeRows"><tr><td colspan="13" class="empty">Đang tải dữ liệu...</td></tr></tbody></table></div></div>
   <div class="two-col"><div class="panel"><div class="panel-head"><h3>Thống kê trạng thái đăng ký</h3></div><div class="chart-box"><canvas id="statusChart"></canvas></div></div><div class="panel"><div class="panel-head"><h3>Thống kê theo phương tiện</h3></div><div class="chart-box"><canvas id="vehicleChart"></canvas></div></div></div>
+</section>
+<section class="page" id="page-schedule">
+  <div class="page-heading"><div><h2>Quản lý lịch thăm chiến sĩ</h2><p>Ấn định ngày, giờ thăm và công bố trực tiếp trên trang đăng ký của người nhà.</p></div><button class="btn btn-green" type="button" onclick="loadAdminVisitSchedules()">⟳ Làm mới</button></div>
+  <div class="panel"><div class="panel-head"><h3 id="scheduleFormTitle">TẠO LỊCH THĂM MỚI</h3><small>Giờ Việt Nam</small></div>
+    <form id="scheduleForm" onsubmit="saveAdminVisitSchedule(event)">
+      <input type="hidden" id="scheduleId">
+      <div class="schedule-edit-grid">
+        <div class="field"><label for="scheduleDate">Ngày thăm</label><input id="scheduleDate" type="date" required></div>
+        <div class="field"><label for="scheduleStart">Giờ bắt đầu</label><input id="scheduleStart" type="time" value="07:00" required></div>
+        <div class="field"><label for="scheduleEnd">Giờ kết thúc</label><input id="scheduleEnd" type="time" value="15:00" max="15:00" required></div>
+      </div>
+      <div class="field"><label for="scheduleNote">Thông báo bổ sung (không bắt buộc)</label><textarea id="scheduleNote" rows="3" maxlength="500" placeholder="Nhập nội dung cần thông báo cho người nhà..."></textarea></div>
+      <label class="schedule-publish"><input type="checkbox" id="scheduleActive" checked> Công bố lịch ngay trên trang người nhà</label>
+      <div class="schedule-actions"><button class="btn btn-gold" type="submit" id="scheduleSaveBtn">LƯU VÀ CÔNG BỐ</button><button class="btn btn-light" type="button" onclick="resetVisitScheduleForm()">Tạo mới / bỏ chỉnh sửa</button></div>
+      <p id="scheduleMessage" role="status"></p>
+    </form>
+    <div class="notice">Chỉ quản trị viên Tiểu đoàn được thay đổi lịch. Đóng hoặc sửa lịch sẽ ảnh hưởng đến các đăng ký mới; phiếu đã đăng ký vẫn giữ thông tin cũ. Giờ kết thúc chậm nhất 15:00 theo quy định thăm thân.</div>
+  </div>
+  <div class="panel"><div class="panel-head"><h3>LỊCH THĂM ĐÃ TẠO</h3><small id="scheduleCount">Đang tải...</small></div><div class="table-wrap"><table><thead><tr><th>NGÀY THĂM</th><th>BẮT ĐẦU</th><th>KẾT THÚC</th><th>THÔNG BÁO</th><th>TRẠNG THÁI</th><th>THAO TÁC</th></tr></thead><tbody id="scheduleRows"><tr><td colspan="6" class="empty">Chưa tải dữ liệu.</td></tr></tbody></table></div></div>
 </section>
 <section class="page" id="page-list"><div class="page-heading"><div><h2>Danh sách đăng ký thăm thân</h2><p>Kiểm tra, phê duyệt và quản lý các đơn đăng ký</p></div><button class="btn btn-green" onclick="loadData()">⟳ Làm mới</button></div><div class="panel"><div class="panel-head"><h3>DANH SÁCH ĐĂNG KÝ TOÀN TIỂU ĐOÀN / ĐẠI ĐỘI</h3><small id="listCount">0 bản ghi</small></div><div class="table-wrap"><table><thead><tr><th>STT</th><th>HỌ TÊN</th><th>CCCD</th><th>QUAN HỆ</th><th>SỐ LƯỢNG</th><th>PHƯƠNG TIỆN</th><th>QUÂN NHÂN</th><th>SĐT</th><th>ĐỊA PHƯƠNG</th><th>ĐƠN VỊ</th><th>MÃ QR</th><th>TRẠNG THÁI</th><th>THỜI GIAN VÀO</th><th>THỜI GIAN RA</th><th>THAO TÁC</th></tr></thead><tbody id="listRows"><tr><td colspan="15" class="empty">Đang tải...</td></tr></tbody></table></div></div></section>
 <section class="page" id="page-qr"><div class="page-heading"><div><h2>Quét mã QR thăm thân</h2><p>Quét mã để xác nhận thân nhân vào cổng hoặc ghi nhận ra cổng</p></div></div><div class="scanner-layout"><div class="panel"><div class="panel-head"><h3>▦ QUÉT MÃ BẰNG CAMERA</h3><small>QR SCANNER</small></div><div class="scanner"><b>Đưa mã QR vào giữa khung hình</b><div class="scan-placeholder" id="scanPlaceholder"><div><span>▦</span>Camera chưa được khởi động<br>Nhấn “Bật camera” để bắt đầu</div></div><div id="qr-reader" style="width:100%;max-width:500px;margin:auto"></div><div class="scan-controls"><button class="btn btn-gold" onclick="startScan()">▣ Bật camera</button><button class="btn btn-light" onclick="stopScan()">Dừng quét</button></div><div class="scan-result" id="scanResult">Chưa có mã QR được quét.</div></div><div class="notice">Camera cần được cấp quyền truy cập và trang web phải chạy bằng HTTPS. Nếu thiết bị không hỗ trợ quét QR trực tiếp, có thể nhập mã lượt thăm ở ô bên cạnh.</div></div><div class="panel"><div class="panel-head"><h3>GHI NHẬN VÀO / RA</h3></div><div class="field"><label>Mã QR / Mã lượt thăm</label><div class="manual-code"><input id="manualQR" placeholder="Ví dụ: THAM-..."><button class="btn btn-blue" onclick="lookupQR()">Tra cứu</button></div></div><div id="qrPerson" class="notice" style="display:none"></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px"><button class="btn btn-green" style="padding:14px" onclick="submitQRAction('checkin')">✓ XÁC NHẬN VÀO</button><button class="btn btn-red" style="padding:14px" onclick="submitQRAction('checkout')">↗ XÁC NHẬN RA</button></div><div class="notice">Đơn đăng ký phải được duyệt trước khi xác nhận vào. Khi thân nhân rời đơn vị, quét lại mã và chọn “Xác nhận ra”.</div></div></div><div class="panel"><div class="panel-head"><h3>LƯỢT THĂM ĐANG Ở TRONG ĐƠN VỊ</h3><small id="insideCount">0 lượt</small></div><div class="table-wrap"><table><thead><tr><th>THÂN NHÂN</th><th>QUÂN NHÂN</th><th>ĐƠN VỊ</th><th>MÃ QR</th><th>THỜI GIAN VÀO</th><th>TRẠNG THÁI</th></tr></thead><tbody id="insideRows"></tbody></table></div></div></section>
@@ -1900,17 +1923,15 @@ p {
       <label>Vai trò</label>
       <select id="userRole" onchange="toggleUserUnitField()">
         <option value="admin">Chính trị viên Tiểu đoàn – chỉ xem tổng hợp</option>
-        <option value="manager">Chính trị viên Đại đội – duyệt và chốt đơn</option>
+        <option value="manager">Quản lý đơn vị – duyệt và chốt đơn</option>
         <option value="gate">Nhân viên trực cổng</option>
       </select>
     </div>
     <div class="form-group" id="userUnitField" style="display:none">
-      <label>Đại đội phụ trách</label>
+      <label>Đơn vị phụ trách</label>
       <select id="userUnit">
-        <option value="">-- Chọn Đại đội --</option>
-        <option value="đại đội 1">Đại đội 1</option>
-        <option value="đại đội 2">Đại đội 2</option>
-        <option value="đại đội 3">Đại đội 3</option>
+        <option value="">-- Chọn đơn vị --</option>
+        <option value="đại đội 5">Đại đội 5</option><option value="đại đội 6">Đại đội 6</option><option value="đại đội 7">Đại đội 7</option><option value="đại đội 8">Đại đội 8</option><option value="trung đội smpk12,7">Trung đội SMPK12,7</option><option value="trung đội thông tin">Trung đội Thông tin</option><option value="trung đội spg9">Trung đội SPG9</option><option value="trung đội phục vụ">Trung đội Phục vụ</option><option value="tiểu đội vận tải">Tiểu đội Vận tải</option><option value="tiểu đoàn bộ">Tiểu đoàn bộ</option>
       </select>
     </div>
 
@@ -1974,9 +1995,10 @@ p {
 </div></main></div><div class="toast" id="toast"></div>
 <script src="https://unpkg.com/html5-qrcode"></script><script>
 /* GOOGLE APPS SCRIPT API */
-const API_URL="https://script.google.com/macros/s/AKfycbwJTXZxKAIiOv0Ffo3PHw2PePpVeu7w9o0x7a-CEvir1TQ1mBazkEXbsbArkZfk-qQ_/exec";
+const API_URL="https://script.google.com/macros/s/AKfycbz70BUOAR2F99-V8Ebb_vEk1NXsBX9l23ZD9nKCNTTW9exazkb_A78vPHDbxy2KUCVq-Q/exec";
 let data=[],filteredData=[],charts=[],scanStream=null,scanTimer=null,detector=null,lastScanned="",deferredPrompt=null;
 const $=id=>document.getElementById(id);
+const UNIT_LABELS=["Đại đội 5", "Đại đội 6", "Đại đội 7", "Đại đội 8", "Trung đội SMPK12,7", "Trung đội Thông tin", "Trung đội SPG9", "Trung đội Phục vụ", "Tiểu đội Vận tải", "Tiểu đoàn bộ"];
 
 // ======================================================
 // QUẢN TRỊ TÀI KHOẢN - ĐĂNG NHẬP VÀ PHÂN QUYỀN
@@ -2008,7 +2030,7 @@ async function adminPost(payload) {
 function roleName(role) {
   return {
     admin: "Chính trị viên Tiểu đoàn – xem tổng hợp",
-    manager: "Chính trị viên " + (adminUser && adminUser.donvi ? adminUser.donvi : "Đại đội"),
+    manager: "Quản lý " + (adminUser && adminUser.donvi ? adminUser.donvi : "đơn vị"),
     gate: "Nhân viên trực cổng"
   }[role] || role;
 }
@@ -2183,16 +2205,18 @@ function applyAdminPermissions() {
 
   const isBattalion = adminUser.role === "admin";
   const isCompany = adminUser.role === "manager";
+  if ($("scheduleHomeTile")) { $("scheduleHomeTile").hidden = !isBattalion; $("scheduleHomeTile").style.display = isBattalion ? "flex" : "none"; }
   const nav = document.querySelectorAll(".nav button");
 
   nav.forEach(button => {
     const page = button.dataset.page;
     const allowed = isBattalion
-      ? ["home", "list", "qr", "personnel", "history", "reports", "accounts", "notes", "settings"].includes(page)
+      ? ["home", "schedule", "list", "qr", "personnel", "history", "reports", "accounts", "notes", "settings"].includes(page)
       : isCompany
         ? ["home", "list", "qr", "personnel", "history", "reports", "accounts"].includes(page)
         : ["qr"].includes(page);
     button.style.display = allowed ? "flex" : "none";
+    if (page === "schedule") button.hidden = !allowed;
   });
 
   // Tài khoản nào cũng được vào trang thông tin phiên để đổi mật khẩu.
@@ -2218,7 +2242,7 @@ function applyAdminPermissions() {
   }
 
   const allowedPages = isBattalion
-    ? ["home", "list", "qr", "personnel", "history", "reports", "accounts", "notes", "settings"]
+    ? ["home", "schedule", "list", "qr", "personnel", "history", "reports", "accounts", "notes", "settings"]
     : isCompany
       ? ["home", "list", "qr", "personnel", "history", "reports", "accounts"]
       : ["qr"];
@@ -2271,7 +2295,7 @@ async function loadAdminUsers() {
         <td>${u.active ? "Đang hoạt động" : "Đã khóa"}</td>
         <td>
           <button class="btn btn-light"
-            onclick="editAccount(${JSON.stringify(u.username)})">
+            onclick="editAccount(${adminEscape(JSON.stringify(u.username))})">
             Sửa
           </button>
         </td>
@@ -2299,7 +2323,7 @@ function showUserForm() {
   $("userPassword").value = "";
   $("userRole").value = "manager";
   $("userStatus").value = "active";
-  $("userUnit").value = "";
+  setUnitSelect("userUnit", "");
   toggleUserUnitField();
 }
 
@@ -2325,7 +2349,7 @@ async function editAccount(username) {
     $("userPassword").value = "";
     $("userRole").value = u.role;
     $("userStatus").value = u.active ? "active" : "locked";
-    $("userUnit").value = u.donvi || "";
+    setUnitSelect("userUnit", u.donvi);
     toggleUserUnitField();
 
   } catch (error) {
@@ -2481,9 +2505,12 @@ function statusOf(row){return row.trangthai||"Chờ duyệt"}
 function statusClass(status){if(status==="Đã duyệt")return"st-approved";if(status==="Đã vào")return"st-in";if(status==="Đã ra")return"st-out";if(status==="Từ chối")return"st-reject";return"st-wait"}
 function statusHTML(status){return `<span class="status ${statusClass(status)}">${esc(status)}</span>`}
 function vehicleType(value){const v=norm(value);if(v.includes("ô tô")||v.includes("oto")||v.includes("ôto"))return"Ô tô";if(v.includes("xe máy")||v.includes("xe may")||v.includes("máy"))return"Xe máy";if(v.includes("xe đạp"))return"Xe đạp";return value||"Khác"}
-const pageTitles={home:"BẢNG ĐIỀU HÀNH QUẢN LÝ THĂM THÂN",list:"DANH SÁCH ĐĂNG KÝ THĂM THÂN",qr:"QUÉT MÃ QR THĂM THÂN",personnel:"QUẢN LÝ QUÂN NHÂN",history:"LỊCH SỬ THĂM THÂN",reports:"THỐNG KÊ – BÁO CÁO",accounts:"QUẢN LÝ TÀI KHOẢN",notes:"GHI CHÚ & LƯU Ý",settings:"CÀI ĐẶT HỆ THỐNG"};
+const pageTitles={schedule:"QUẢN LÝ LỊCH THĂM CHIẾN SĨ",home:"BẢNG ĐIỀU HÀNH QUẢN LÝ THĂM THÂN",list:"DANH SÁCH ĐĂNG KÝ THĂM THÂN",qr:"QUÉT MÃ QR THĂM THÂN",personnel:"QUẢN LÝ QUÂN NHÂN",history:"LỊCH SỬ THĂM THÂN",reports:"THỐNG KÊ – BÁO CÁO",accounts:"QUẢN LÝ TÀI KHOẢN",notes:"GHI CHÚ & LƯU Ý",settings:"CÀI ĐẶT HỆ THỐNG"};
 
 function go(page, button) {
+  if (page === "schedule" && (!adminUser || adminUser.role !== "admin" || adminUser.mustChange)) {
+    toast("Chỉ quản trị viên đã đổi mật khẩu được quản lý lịch thăm.");return;
+  }
   if (page === "accounts" && !adminUser) {
     toast("Bạn cần đăng nhập để truy cập chức năng này.");
     return;
@@ -2503,6 +2530,7 @@ function go(page, button) {
   $("sidebar").classList.remove("open");
 
   if (page === "qr") $("manualQR").focus();
+  if (page === "schedule") loadAdminVisitSchedules();
 }
 
 function toggleMenu(){$("sidebar").classList.toggle("open")}
@@ -2581,8 +2609,8 @@ function renderBattalionSummary(result) {
     body.innerHTML = unitRows + `<tr style="font-weight:800;background:#edf3ee"><td>TỔNG TIỂU ĐOÀN</td><td>${Number(total.tongDon||0)}</td><td>${Number(total.choDuyet||0)}</td><td>${Number(total.daDuyet||0)}</td><td>${Number(total.tuChoi||0)}</td><td>${Number(total.daVao||0)}</td><td>${Number(total.daRa||0)}</td><td>${Number(total.tongKhachDangKy||0)}</td></tr>`;
   }
 }
-function buildFilterOptions(){const unitSelect=$("fUnit"),provinceSelect=$("fProvince"),oldUnit=unitSelect.value,oldProvince=provinceSelect.value;const units=[...new Set(data.map(r=>r.donvi).filter(Boolean))].sort(),provinces=[...new Set(data.map(r=>r.tinhthanhpho).filter(Boolean))].sort();unitSelect.innerHTML='<option value="">Tất cả đơn vị</option>'+units.map(v=>`<option value="${esc(v)}">${esc(v)}</option>`).join("");provinceSelect.innerHTML='<option value="">Tất cả địa phương</option>'+provinces.map(v=>`<option value="${esc(v)}">${esc(v)}</option>`).join("");unitSelect.value=oldUnit;provinceSelect.value=oldProvince}
-function applyFilters(){function getFilter(id){const value=norm($(id).value);if(!value||value==="all"||value.startsWith("tất cả"))return"";return value}const unit=getFilter("fUnit"),level=getFilter("fLevel"),province=getFilter("fProvince"),date=$("fDate").value,soldier=getFilter("fSoldier"),visitor=getFilter("fVisitor"),vehicle=getFilter("fVehicle"),status=getFilter("fStatus");filteredData=data.filter(r=>{const unitName=norm(r.donvi),provinceName=norm(r.tinhthanhpho),visitDate=String(r.dukienthoigiantham||"").trim().slice(0,10);return(!unit||unitName===unit)&&(!level||unitName.includes(level))&&(!province||provinceName===province)&&(!date||visitDate===date)&&(!soldier||norm(r.quannhan).includes(soldier))&&(!visitor||norm(r.hoten).includes(visitor))&&(!vehicle||norm(vehicleType(r.phuongtien)).includes(vehicle))&&(!status||norm(statusOf(r))===status)});renderHomeTable(filteredData);$("tableCount").textContent=filteredData.length+" / "+data.length+" bản ghi"}
+function buildFilterOptions(){const unitSelect=$("fUnit"),provinceSelect=$("fProvince"),oldUnit=unitSelect.value,oldProvince=provinceSelect.value;const units=[...new Set((adminUser?.role==="admin"?UNIT_LABELS.map(x=>norm(x)):adminUser?.role==="manager"?[norm(adminUser.donvi)]:[]).concat(data.map(r=>norm(r.donvi)).filter(Boolean)))],provinces=[...new Set(data.map(r=>r.tinhthanhpho).filter(Boolean))].sort();unitSelect.innerHTML='<option value="">Tất cả đơn vị</option>'+units.map(v=>`<option value="${esc(v)}">${esc(UNIT_LABELS.find(x=>norm(x)===v)||v)}</option>`).join("");provinceSelect.innerHTML='<option value="">Tất cả địa phương</option>'+provinces.map(v=>`<option value="${esc(v)}">${esc(v)}</option>`).join("");unitSelect.value=oldUnit;provinceSelect.value=oldProvince}
+function applyFilters(){function getFilter(id){const value=norm($(id).value);if(!value||value==="all"||value.startsWith("tất cả"))return"";return value}const unit=getFilter("fUnit"),level=getFilter("fLevel"),province=getFilter("fProvince"),date=$("fDate").value,soldier=getFilter("fSoldier"),visitor=getFilter("fVisitor"),vehicle=getFilter("fVehicle"),status=getFilter("fStatus");filteredData=data.filter(r=>{const unitName=norm(r.donvi),provinceName=norm(r.tinhthanhpho),visitDate=visitDateKey(r.dukienthoigiantham);return(!unit||unitName===unit)&&(!level||unitName.includes(level))&&(!province||provinceName===province)&&(!date||visitDate===date)&&(!soldier||norm(r.quannhan).includes(soldier))&&(!visitor||norm(r.hoten).includes(visitor))&&(!vehicle||norm(vehicleType(r.phuongtien)).includes(vehicle))&&(!status||norm(statusOf(r))===status)});renderHomeTable(filteredData);$("tableCount").textContent=filteredData.length+" / "+data.length+" bản ghi"}
 function resetFilters(){["fUnit","fLevel","fProvince","fDate","fSoldier","fVisitor","fVehicle","fStatus"].forEach(id=>$(id).value="");filteredData=[...data];renderHomeTable(filteredData);$("tableCount").textContent=filteredData.length+" bản ghi"}
 function actionButtons(r){if(adminUser && adminUser.role==="admin")return `<span class="muted">Chỉ xem</span>`;const index=data.indexOf(r);const canApprove=statusOf(r)==="Chờ duyệt";return `<div class="action-group"><button class="mini approve" ${canApprove?"":"disabled"} onclick="duyet(${index})">Duyệt</button><button class="mini delete" onclick="xoa(${index})">Xóa</button></div>`}
 	
@@ -2967,8 +2995,8 @@ function renderRosterPeople() {
       <td>${adminEscape(p.capBac)}</td>
       <td>${adminEscape(p.chucVu)}</td>
       <td><div class="action-group">
-        <button class="mini approve" type="button" onclick="editRosterPerson(${JSON.stringify(p.id)})">Sửa</button>
-        <button class="mini delete" type="button" onclick="deleteRosterPerson(${JSON.stringify(p.id)})">Xóa</button>
+        <button class="mini approve" type="button" onclick="editRosterPerson(${adminEscape(JSON.stringify(p.id))})">Sửa</button>
+        <button class="mini delete" type="button" onclick="deleteRosterPerson(${adminEscape(JSON.stringify(p.id))})">Xóa</button>
       </div></td>
     </tr>`).join("") : '<tr><td colspan="6" class="empty">Chưa có quân nhân. Hãy nhập thông tin ở phía trên.</td></tr>';
 }
@@ -2976,7 +3004,7 @@ function renderRosterPeople() {
 function resetRosterPersonForm() {
   $("rosterPersonId").value = "";
   $("rosterPersonName").value = "";
-  $("rosterPersonUnit").value = "";
+  setUnitSelect("rosterPersonUnit", "");
   $("rosterPersonRank").value = "";
   $("rosterPersonPosition").value = "";
   $("rosterFormTitle").textContent = "THÊM QUÂN NHÂN";
@@ -2988,7 +3016,7 @@ function editRosterPerson(id) {
   if (!person) return toast("Không tìm thấy quân nhân cần sửa.");
   $("rosterPersonId").value = person.id;
   $("rosterPersonName").value = person.hoTen || "";
-  $("rosterPersonUnit").value = person.donVi || "";
+  setUnitSelect("rosterPersonUnit", person.donVi);
   $("rosterPersonRank").value = person.capBac || "";
   $("rosterPersonPosition").value = person.chucVu || "";
   $("rosterFormTitle").textContent = "CHỈNH SỬA QUÂN NHÂN";
@@ -3040,6 +3068,72 @@ async function deleteRosterPerson(id) {
   }
 }
 
+
+function setUnitSelect(id, value) {
+  const select=$(id);const v=norm(value);
+  [...select.options].filter(o=>o.dataset.legacy==="true").forEach(o=>o.remove());
+  if(v && ![...select.options].some(o=>o.value===v)) {
+    const op=new Option(String(value)+" (dữ liệu cũ)",v);op.dataset.legacy="true";select.add(op);
+  }
+  select.value=v;
+}
+function visitDateKey(value) {
+  const v=String(value||"").trim();
+  let m=/^(\d{4})-(\d{2})-(\d{2})/.exec(v);
+  if(m)return m[1]+"-"+m[2]+"-"+m[3];
+  m=/^(\d{1,2})\/(\d{1,2})\/(\d{4})/.exec(v);
+  return m?m[3]+"-"+m[2].padStart(2,"0")+"-"+m[1].padStart(2,"0"):"";
+}
+let adminVisitSchedules=[];
+function adminScheduleNow() {
+  const parts=new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Ho_Chi_Minh",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(new Date());
+  const p=Object.fromEntries(parts.map(x=>[x.type,x.value]));return p.year+"-"+p.month+"-"+p.day+"T"+p.hour+":"+p.minute;
+}
+function renderAdminVisitSchedules(schedules) {
+  adminVisitSchedules=Array.isArray(schedules)?schedules:[];
+  $("scheduleCount").textContent=adminVisitSchedules.length+" lịch";
+  const body=$("scheduleRows");body.replaceChildren();
+  if(!adminVisitSchedules.length){body.innerHTML='<tr><td colspan="6" class="empty">Chưa có lịch thăm. Hãy tạo lịch phía trên.</td></tr>';return}
+  for(const s of adminVisitSchedules){
+    const row=document.createElement("tr"), expired=s.date+"T"+s.end<=adminScheduleNow();
+    for(const value of [s.date.split("-").reverse().join("/"),s.start,s.end,s.note||"—",expired?"Đã hết thời gian":s.active?"Đang công bố":"Đã đóng"]){const td=document.createElement("td");td.textContent=value;row.append(td)}
+    const actions=document.createElement("td"), edit=document.createElement("button"), toggle=document.createElement("button");
+    edit.type=toggle.type="button";edit.className="btn btn-light";edit.textContent="Sửa";edit.onclick=()=>editVisitSchedule(s.id);
+    toggle.className=s.active?"btn btn-red":"btn btn-green";toggle.textContent=s.active?"Đóng lịch":"Công bố";toggle.disabled=expired&&!s.active;toggle.onclick=()=>toggleAdminVisitSchedule(s);
+    actions.append(edit," ",toggle);row.append(actions);body.append(row);
+  }
+}
+async function loadAdminVisitSchedules() {
+  if(!adminUser||adminUser.role!=="admin"||adminUser.mustChange)return;
+  $("scheduleDate").min=adminScheduleNow().slice(0,10);
+  try {const result=await adminPost({action:"adminVisitScheduleList"});renderAdminVisitSchedules(result.schedules)}
+  catch(e){$("scheduleMessage").textContent=e.message;$("scheduleCount").textContent="Lỗi tải lịch";toast(e.message)}
+}
+function resetVisitScheduleForm() {
+  $("scheduleForm").reset();$("scheduleId").value="";$("scheduleDate").min=adminScheduleNow().slice(0,10);$("scheduleFormTitle").textContent="TẠO LỊCH THĂM MỚI";$("scheduleSaveBtn").textContent="LƯU VÀ CÔNG BỐ";$("scheduleMessage").textContent="";
+}
+function editVisitSchedule(id) {
+  const s=adminVisitSchedules.find(x=>x.id===id);if(!s)return;
+  $("scheduleId").value=s.id;$("scheduleDate").value=s.date;$("scheduleStart").value=s.start;$("scheduleEnd").value=s.end;$("scheduleNote").value=s.note;$("scheduleActive").checked=s.active;
+  $("scheduleFormTitle").textContent="CHỈNH SỬA LỊCH THĂM";$("scheduleSaveBtn").textContent="LƯU THAY ĐỔI";$("scheduleMessage").textContent="Các phiếu đã đăng ký sẽ giữ thông tin cũ.";$("scheduleForm").scrollIntoView({behavior:"smooth",block:"start"});
+}
+async function saveAdminVisitSchedule(event) {
+  event.preventDefault();if(!adminUser||adminUser.role!=="admin"||adminUser.mustChange)return toast("Không có quyền quản lý lịch thăm.");
+  const payload={action:"adminVisitScheduleSave",id:$("scheduleId").value,date:$("scheduleDate").value,start:$("scheduleStart").value,end:$("scheduleEnd").value,note:$("scheduleNote").value,active:$("scheduleActive").checked};
+  if(!payload.date||payload.start>=payload.end||payload.end>"15:00")return toast("Ngày giờ không hợp lệ, giờ kết thúc chậm nhất 15:00.");
+  if(payload.id&&!confirm("Lưu thay đổi? Các đăng ký đã gửi trước đó không bị thay đổi."))return;
+  const b=$("scheduleSaveBtn");b.disabled=true;$("scheduleMessage").textContent="Đang lưu...";
+  try{const r=await adminPost(payload);renderAdminVisitSchedules(r.schedules);resetVisitScheduleForm();$("scheduleMessage").textContent=r.message+(payload.active?" Trang người nhà sẽ cập nhật lịch.":" Lịch chưa công bố.");toast(r.message)}
+  catch(e){$("scheduleMessage").textContent=e.message;toast(e.message)}
+  finally{b.disabled=false}
+}
+async function toggleAdminVisitSchedule(s) {
+  if(!adminUser||adminUser.role!=="admin"||adminUser.mustChange)return;
+  if(s.active&&!confirm("Đóng lịch này? Người nhà không thể đăng ký mới theo lịch này; các đơn cũ vẫn giữ nguyên."))return;
+  try{const r=await adminPost({action:"adminVisitScheduleToggle",id:s.id,active:!s.active});renderAdminVisitSchedules(r.schedules);toast(r.message)}
+  catch(e){toast(e.message)}
+}
+$("scheduleActive").addEventListener("change",()=>{$("scheduleSaveBtn").textContent=$("scheduleId").value?"LƯU THAY ĐỔI":$("scheduleActive").checked?"LƯU VÀ CÔNG BỐ":"LƯU NHÁP"});
 </script>
 </body>
 </html>
