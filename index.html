@@ -1809,7 +1809,10 @@ p {
       <div class="field"><label>Người đến thăm</label><input id="fVisitor" placeholder="Nhập tên thân nhân..."></div>
       <div class="field"><label>Phương tiện</label><select id="fVehicle"><option value="">Tất cả</option><option value="ô tô">Ô tô</option><option value="xe máy">Xe máy</option><option value="xe đạp">Xe đạp</option></select></div>
       <div class="field"><label>Trạng thái</label><select id="fStatus"><option value="">Tất cả trạng thái</option><option>Chờ duyệt</option><option>Đã duyệt</option><option>Đã vào</option><option>Đã ra</option><option>Từ chối</option></select></div>
-      <div class="filter-actions"><button class="btn btn-green" onclick="applyFilters()">⌕ Tìm kiếm</button><button class="btn btn-light" onclick="resetFilters()">↻ Đặt lại</button><button class="btn btn-gold" onclick="exportCSV()">↓ Xuất Excel</button></div>
+      <div class="filter-actions"><button class="btn btn-green" onclick="applyFilters()">⌕ Tìm kiếm</button><button class="btn btn-light" onclick="resetFilters()">↻ Đặt lại</button><button class="btn btn-gold" onclick="exportCSV()">↓ Xuất Excel</button><button class="btn btn-green"
+        onclick="exportMembersCSV()">
+  ↓ Xuất chi tiết thân nhân
+</button></div>
     </div>
   </div>
   <div class="panel"><div class="panel-head"><h3>▤ DANH SÁCH NGƯỜI NHÀ ĐẾN THĂM</h3><small id="tableCount">0 bản ghi</small></div><div class="table-wrap"><table><thead><tr><th>STT</th><th>HỌ TÊN THÂN NHÂN</th><th>CCCD</th><th>SĐT</th><th>QUAN HỆ</th><th>SỐ LƯỢNG</th><th>QUÂN NHÂN ĐƯỢC THĂM</th><th>ĐƠN VỊ</th><th>ĐỊA PHƯƠNG</th><th>PHƯƠNG TIỆN</th><th>THỜI GIAN DỰ KIẾN</th><th>TRẠNG THÁI</th><th>THAO TÁC</th></tr></thead><tbody id="homeRows"><tr><td colspan="13" class="empty">Đang tải dữ liệu...</td></tr></tbody></table></div></div>
@@ -1838,7 +1841,17 @@ p {
 <section class="page" id="page-qr"><div class="page-heading"><div><h2>Quét mã QR thăm thân</h2><p>Quét mã để xác nhận thân nhân vào cổng hoặc ghi nhận ra cổng</p></div></div><div class="scanner-layout"><div class="panel"><div class="panel-head"><h3>▦ QUÉT MÃ BẰNG CAMERA</h3><small>QR SCANNER</small></div><div class="scanner"><b>Đưa mã QR vào giữa khung hình</b><div class="scan-placeholder" id="scanPlaceholder"><div><span>▦</span>Camera chưa được khởi động<br>Nhấn “Bật camera” để bắt đầu</div></div><div id="qr-reader" style="width:100%;max-width:500px;margin:auto"></div><div class="scan-controls"><button class="btn btn-gold" onclick="startScan()">▣ Bật camera</button><button class="btn btn-light" onclick="stopScan()">Dừng quét</button></div><div class="scan-result" id="scanResult">Chưa có mã QR được quét.</div></div><div class="notice">Camera cần được cấp quyền truy cập và trang web phải chạy bằng HTTPS. Nếu thiết bị không hỗ trợ quét QR trực tiếp, có thể nhập mã lượt thăm ở ô bên cạnh.</div></div><div class="panel"><div class="panel-head"><h3>GHI NHẬN VÀO / RA</h3></div><div class="field"><label>Mã QR / Mã lượt thăm</label><div class="manual-code"><input id="manualQR" placeholder="Ví dụ: THAM-..."><button class="btn btn-blue" onclick="lookupQR()">Tra cứu</button></div></div><div id="qrPerson" class="notice" style="display:none"></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px"><button class="btn btn-green" style="padding:14px" onclick="submitQRAction('checkin')">✓ XÁC NHẬN VÀO</button><button class="btn btn-red" style="padding:14px" onclick="submitQRAction('checkout')">↗ XÁC NHẬN RA</button></div><div class="notice">Đơn đăng ký phải được duyệt trước khi xác nhận vào. Khi thân nhân rời đơn vị, quét lại mã và chọn “Xác nhận ra”.</div></div></div><div class="panel"><div class="panel-head"><h3>LƯỢT THĂM ĐANG Ở TRONG ĐƠN VỊ</h3><small id="insideCount">0 lượt</small></div><div class="table-wrap"><table><thead><tr><th>THÂN NHÂN</th><th>QUÂN NHÂN</th><th>ĐƠN VỊ</th><th>MÃ QR</th><th>THỜI GIAN VÀO</th><th>TRẠNG THÁI</th></tr></thead><tbody id="insideRows"></tbody></table></div></div></section>
 <section class="page" id="page-personnel"><div class="page-heading"><div><h2>Quản lý quân nhân được thăm</h2><p>Tổng hợp quân nhân xuất hiện trong các đăng ký thăm thân</p></div></div><div class="panel"><div class="panel-head"><h3>DANH SÁCH QUÂN NHÂN</h3><small>Dữ liệu tổng hợp từ các đơn đăng ký</small></div><div class="table-wrap"><table><thead><tr><th>STT</th><th>HỌ TÊN QUÂN NHÂN</th><th>ĐƠN VỊ</th><th>SỐ LƯỢT ĐĂNG KÝ</th><th>SỐ LƯỢT ĐÃ VÀO</th><th>LẦN THĂM GẦN NHẤT</th></tr></thead><tbody id="personRows"></tbody></table></div></div><div class="notice">Danh sách này được tổng hợp tự động từ dữ liệu đăng ký hiện có.</div></section>
 <section class="page" id="page-history"><div class="page-heading"><div><h2>Lịch sử thăm thân</h2><p>Theo dõi thời gian vào, thời gian ra và tình trạng các lượt thăm</p></div><button class="btn btn-gold" onclick="exportCSV()">↓ Xuất dữ liệu</button></div><div class="panel"><div class="panel-head"><h3>LỊCH SỬ CÁC LƯỢT THĂM</h3></div><div class="table-wrap"><table><thead><tr><th>STT</th><th>THÂN NHÂN</th><th>CCCD</th><th>QUAN HỆ</th><th>QUÂN NHÂN</th><th>ĐƠN VỊ</th><th>MÃ QR</th><th>THỜI GIAN VÀO</th><th>THỜI GIAN RA</th><th>TRẠNG THÁI</th></tr></thead><tbody id="historyRows"></tbody></table></div></div></section>
-<section class="page" id="page-reports"><div class="page-heading"><div><h2>Thống kê – Báo cáo</h2><p>Tổng hợp số liệu từ hệ thống đăng ký thăm thân</p></div><button class="btn btn-green" onclick="exportCSV()">↓ Xuất Excel</button></div><div class="stats"><div class="stat s-blue"><div class="stat-icon">▤</div><div><strong id="repTotal">0</strong><small>Tổng đăng ký</small></div></div><div class="stat s-green"><div class="stat-icon">✓</div><div><strong id="repApproved">0</strong><small>Đã duyệt</small></div></div><div class="stat s-orange"><div class="stat-icon">◷</div><div><strong id="repWaiting">0</strong><small>Chờ duyệt</small></div></div></div><div class="chart-grid"><div class="panel"><div class="panel-head"><h3>Trạng thái đăng ký</h3></div><div class="chart-box"><canvas id="reportStatus"></canvas></div></div><div class="panel"><div class="panel-head"><h3>Địa phương</h3></div><div class="chart-box"><canvas id="reportProvince"></canvas></div></div><div class="panel"><div class="panel-head"><h3>Đơn vị</h3></div><div class="chart-box"><canvas id="reportUnit"></canvas></div></div></div>
+<section class="page" id="page-reports"><div class="page-heading"><div><h2>Thống kê – Báo cáo</h2><p>Tổng hợp số liệu từ hệ thống đăng ký thăm thân</p></div><div style="display:flex;gap:10px;flex-wrap:wrap">
+
+  <button class="btn btn-green" onclick="exportCSV()">
+    ↓ Xuất Excel
+  </button>
+
+  <button class="btn btn-gold" onclick="exportMembersCSV()">
+    ↓ Xuất chi tiết thân nhân
+  </button>
+
+</div></div><div class="stats"><div class="stat s-blue"><div class="stat-icon">▤</div><div><strong id="repTotal">0</strong><small>Tổng đăng ký</small></div></div><div class="stat s-green"><div class="stat-icon">✓</div><div><strong id="repApproved">0</strong><small>Đã duyệt</small></div></div><div class="stat s-orange"><div class="stat-icon">◷</div><div><strong id="repWaiting">0</strong><small>Chờ duyệt</small></div></div></div><div class="chart-grid"><div class="panel"><div class="panel-head"><h3>Trạng thái đăng ký</h3></div><div class="chart-box"><canvas id="reportStatus"></canvas></div></div><div class="panel"><div class="panel-head"><h3>Địa phương</h3></div><div class="chart-box"><canvas id="reportProvince"></canvas></div></div><div class="panel"><div class="panel-head"><h3>Đơn vị</h3></div><div class="chart-box"><canvas id="reportUnit"></canvas></div></div></div>
 </section>
 <section class="page" id="page-accounts">
   <div class="page-heading">
@@ -2880,7 +2893,47 @@ async function stopScan() {
     toast(error.message || "Không gửi được yêu cầu.");
   }
 }
-	
+	async function exportMembersCSV() {
+  try {
+    const result = await adminPost({
+      action: "adminExportMembers"
+    });
+
+    const csv = "\uFEFF" + result.rows.map(row =>
+      row.map(value => {
+        let text = String(value ?? "");
+
+        if (/^[\s]*[=+\-@]/.test(text)) {
+          text = "'" + text;
+        }
+
+        return '"' + text.replace(/"/g, '""') + '"';
+      }).join(",")
+    ).join("\r\n");
+
+    const blob = new Blob([csv], {
+      type: "text/csv;charset=utf-8;"
+    });
+
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+
+    a.href = url;
+    a.download = "CHI_TIET_THAN_NHAN_" +
+      todayString() + ".csv";
+
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+    toast("Đã xuất chi tiết thân nhân thành công.");
+
+  } catch (error) {
+    toast(error.message);
+  }
+}
 
 function exportCSV(){const rows=[["STT","Họ tên thân nhân","CCCD","Quan hệ","Số lượng","Phương tiện","Quân nhân","SĐT","Tỉnh thành","Đơn vị","Thời gian dự kiến","Trạng thái","Thời gian vào","Thời gian ra","Mã QR"],...filteredData.map((r,i)=>[i+1,r.hoten,r.cccd,r.quanhe,r.soluong,r.phuongtien,r.quannhan,r.sdt,r.tinhthanhpho,r.donvi,r.dukienthoigiantham,statusOf(r),r.thoigianvao,r.thoigianra,r.maQR])];const csv="\uFEFF"+rows.map(row=>row.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(",")).join("\r\n"),blob=new Blob([csv],{type:"text/csv;charset=utf-8;"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="Danh_sach_tham_than_"+todayString()+".csv";document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);toast("Đã xuất danh sách. Có thể mở tệp bằng Excel.")}
 function saveNotes(){localStorage.setItem("visitor_admin_notes",$("notesText").value);toast("Đã lưu ghi chú trên thiết bị này.")}
